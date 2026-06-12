@@ -73,6 +73,9 @@ function init(rawProducts) {
   state.facets = buildFacets(state.all);
   state.filters.priceMin = state.facets.priceMin;
   state.filters.priceMax = state.facets.priceMax;
+  readUrl();
+  buildFilterBar();
+  renderActive();
   applyAndRender();
 }
 
@@ -137,6 +140,175 @@ els.search.addEventListener('input', () => {
 
 // expose for later tasks
 window.__nn = { state, applyAndRender, openModal };
+
+// ---- filter bar ----
+const filterBar = document.getElementById('filter-bar');
+const activeWrap = document.getElementById('active-filters');
+
+const GROUPS = [
+  { key: 'categories', label: 'Category', facet: 'categories' },
+  { key: 'colors', label: 'Color', facet: 'colors', swatch: true },
+  { key: 'sizes', label: 'Size', facet: 'sizes' },
+  { key: 'ages', label: 'Age', facet: 'ages' },
+];
+
+function buildFilterBar() {
+  filterBar.innerHTML = '';
+
+  // In-stock toggle
+  const stock = document.createElement('button');
+  stock.className = 'nn-chip nn-toggle';
+  const paint = () => { stock.classList.toggle('on', state.filters.inStock); stock.textContent = state.filters.inStock ? '✓ In stock' : 'In stock'; };
+  paint();
+  stock.addEventListener('click', () => { state.filters.inStock = !state.filters.inStock; paint(); syncUrl(); applyAndRender(); refreshCounts(); });
+  filterBar.appendChild(stock);
+
+  // Multi-select dropdowns
+  for (const g of GROUPS) filterBar.appendChild(dropdown(g));
+
+  // Price chip (opens a tiny range popover)
+  filterBar.appendChild(priceDropdown());
+}
+
+function dropdown(g) {
+  const wrap = document.createElement('div');
+  wrap.className = 'nn-dd';
+  const btn = document.createElement('button');
+  btn.className = 'nn-chip';
+  wrap.appendChild(btn);
+  const panel = document.createElement('div');
+  panel.className = 'nn-dd-panel hidden';
+  wrap.appendChild(panel);
+
+  function label() {
+    const n = state.filters[g.key].size;
+    btn.textContent = n ? `${g.label} (${n})` : `${g.label} ▾`;
+    btn.classList.toggle('on', n > 0);
+  }
+  function fill() {
+    panel.innerHTML = '';
+    for (const opt of state.facets[g.facet]) {
+      const row = document.createElement('label');
+      row.className = 'nn-dd-row';
+      const checked = state.filters[g.key].has(opt.value) ? 'checked' : '';
+      const sw = g.swatch ? `<span class="nn-dot" style="background:${esc(colorToHex(opt.value))}"></span>` : '';
+      row.innerHTML = `<input type="checkbox" ${checked}><span class="nn-dd-name">${sw}${esc(opt.value)}</span><span class="nn-dd-count">${opt.count}</span>`;
+      row.querySelector('input').addEventListener('change', (e) => {
+        if (e.target.checked) state.filters[g.key].add(opt.value); else state.filters[g.key].delete(opt.value);
+        label(); syncUrl(); applyAndRender(); renderActive(); refreshCounts();
+      });
+      panel.appendChild(row);
+    }
+  }
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nn-dd-panel').forEach((p) => { if (p !== panel) p.classList.add('hidden'); });
+    if (panel.classList.contains('hidden')) fill();
+    panel.classList.toggle('hidden');
+  });
+  wrap._refresh = () => { label(); if (!panel.classList.contains('hidden')) fill(); };
+  label();
+  return wrap;
+}
+
+function priceDropdown() {
+  const wrap = document.createElement('div');
+  wrap.className = 'nn-dd';
+  const btn = document.createElement('button');
+  btn.className = 'nn-chip';
+  btn.textContent = 'Price ▾';
+  const panel = document.createElement('div');
+  panel.className = 'nn-dd-panel nn-price-panel hidden';
+  const lo = state.facets.priceMin, hi = state.facets.priceMax;
+  panel.innerHTML = `
+    <div class="nn-price-row"><span>Min $<b id="pmin">${lo}</b></span><span>Max $<b id="pmax">${hi}</b></span></div>
+    <input id="pminr" type="range" min="${lo}" max="${hi}" step="1" value="${lo}">
+    <input id="pmaxr" type="range" min="${lo}" max="${hi}" step="1" value="${hi}">`;
+  wrap.appendChild(btn); wrap.appendChild(panel);
+  const pminr = panel.querySelector('#pminr'), pmaxr = panel.querySelector('#pmaxr');
+  function update() {
+    let a = Number(pminr.value), b = Number(pmaxr.value);
+    if (a > b) [a, b] = [b, a];
+    state.filters.priceMin = a; state.filters.priceMax = b;
+    panel.querySelector('#pmin').textContent = a; panel.querySelector('#pmax').textContent = b;
+    btn.classList.toggle('on', a > lo || b < hi);
+    btn.textContent = (a > lo || b < hi) ? `Price $${a}–$${b}` : 'Price ▾';
+    syncUrl(); applyAndRender();
+  }
+  pminr.addEventListener('input', update); pmaxr.addEventListener('input', update);
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nn-dd-panel').forEach((p) => { if (p !== panel) p.classList.add('hidden'); });
+    panel.classList.toggle('hidden');
+  });
+  return wrap;
+}
+
+// recompute facet counts against the currently filtered set, while keeping every
+// option visible (options not in the filtered set show count 0 rather than vanishing).
+function refreshCounts() {
+  const live = buildFacets(filterProducts(state.all, state.filters));
+  const full = buildFacets(state.all);
+  const merge = (fullArr, liveArr) => {
+    const m = new Map(liveArr.map((o) => [o.value, o.count]));
+    return fullArr.map((o) => ({ value: o.value, count: m.get(o.value) || 0 }));
+  };
+  state.facets = {
+    categories: merge(full.categories, live.categories),
+    colors: merge(full.colors, live.colors),
+    sizes: merge(full.sizes, live.sizes),
+    ages: merge(full.ages, live.ages),
+    priceMin: full.priceMin, priceMax: full.priceMax,
+  };
+  filterBar.querySelectorAll('.nn-dd').forEach((w) => w._refresh && w._refresh());
+}
+
+function renderActive() {
+  activeWrap.innerHTML = '';
+  const chips = [];
+  for (const g of GROUPS) for (const v of state.filters[g.key]) chips.push([g.key, v, v]);
+  for (const [key, v, label] of chips) {
+    const c = document.createElement('span');
+    c.className = 'nn-active-chip';
+    c.innerHTML = `${esc(label)} <i>×</i>`;
+    c.addEventListener('click', () => {
+      state.filters[key].delete(v);
+      buildFilterBar(); syncUrl(); applyAndRender(); renderActive();
+    });
+    activeWrap.appendChild(c);
+  }
+  if (chips.length) {
+    const clear = document.createElement('span');
+    clear.className = 'nn-active-chip nn-clear';
+    clear.textContent = 'Clear all';
+    clear.addEventListener('click', () => {
+      for (const g of GROUPS) state.filters[g.key].clear();
+      buildFilterBar(); syncUrl(); applyAndRender(); renderActive();
+    });
+    activeWrap.appendChild(clear);
+  }
+}
+
+// close dropdowns on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nn-dd')) document.querySelectorAll('.nn-dd-panel').forEach((p) => p.classList.add('hidden'));
+});
+
+// ---- URL state ----
+function syncUrl() {
+  const q = new URLSearchParams();
+  for (const g of GROUPS) if (state.filters[g.key].size) q.set(g.key, [...state.filters[g.key]].join('~'));
+  if (!state.filters.inStock) q.set('instock', '0');
+  if (state.filters.search) q.set('q', state.filters.search);
+  if (state.sort !== 'newest') q.set('sort', state.sort);
+  const s = q.toString();
+  history.replaceState(null, '', s ? `?${s}` : location.pathname);
+}
+function readUrl() {
+  const q = new URLSearchParams(location.search);
+  for (const g of GROUPS) { const v = q.get(g.key); if (v) state.filters[g.key] = new Set(v.split('~')); }
+  if (q.get('instock') === '0') state.filters.inStock = false;
+  if (q.get('q')) { state.filters.search = q.get('q'); els.search.value = q.get('q'); }
+  if (q.get('sort')) { state.sort = q.get('sort'); els.sort.value = q.get('sort'); }
+}
 
 // ---- boot ----
 loadAll().then((raw) => { if (raw) init(raw); });
