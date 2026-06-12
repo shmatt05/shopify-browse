@@ -37,6 +37,24 @@
     <div id="modal" class="nn-modal" role="dialog" aria-modal="true" aria-label="Product detail"></div>
   </div>
 
+  <button id="nn-cart-btn" class="nn-cart-btn hidden" aria-label="Open cart">
+    <span class="nn-cart-ico">🛒</span><span id="nn-cart-badge" class="nn-cart-badge">0</span>
+  </button>
+  <aside id="nn-cart" class="nn-cart hidden" aria-label="Cart">
+    <div class="nn-cart-head">
+      <h3>My Cart</h3>
+      <button id="nn-cart-close" class="nn-cart-close" aria-label="Close cart">×</button>
+    </div>
+    <div id="nn-cart-items" class="nn-cart-items"></div>
+    <div class="nn-cart-foot">
+      <div class="nn-cart-total-row"><span>Total</span><span id="nn-cart-total">$0.00</span></div>
+      <div class="nn-cart-actions">
+        <button id="nn-cart-clear" class="nn-cart-act nn-cart-clear">Clear</button>
+        <button id="nn-cart-copy" class="nn-cart-act nn-cart-copy">Copy Link</button>
+        <button id="nn-cart-checkout" class="nn-cart-act nn-cart-checkout">Checkout</button>
+      </div>
+    </div>
+  </aside>
   <script type="module" src="app.js?v=1"></script>
 </body>
 </html>
