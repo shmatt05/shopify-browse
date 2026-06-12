@@ -127,8 +127,57 @@ function card(p) {
   return el;
 }
 
-// openModal is defined in Task 10; stub so Task 8 runs standalone.
-function openModal(p) { window.open(p.productUrl, '_blank', 'noopener'); }
+const backdrop = document.getElementById('modal-backdrop');
+const modal = document.getElementById('modal');
+
+function openModal(p) {
+  const gallery = p.images.map((src, i) =>
+    `<img src="${esc(src)}" class="${i === 0 ? 'active' : ''}" data-i="${i}" loading="lazy" alt="${esc(p.title)}">`).join('');
+  const thumbs = p.images.map((src, i) =>
+    `<button class="nn-thumb ${i === 0 ? 'active' : ''}" data-i="${i}"><img src="${esc(src)}" alt=""></button>`).join('');
+  const colorDots = p.colors.map((c) =>
+    `<span class="nn-dot" title="${esc(c)}" style="background:${esc(colorToHex(c))}"></span>`).join('');
+  // size availability: a size is available if any variant with that size is available
+  const sizeCells = p.sizes.map((s) => {
+    const avail = p.variants.some((v) => v.size === s && v.available);
+    return `<span class="nn-size ${avail ? '' : 'out'}">${esc(s)}</span>`;
+  }).join('');
+  const compare = p.compareAt ? `<s>$${p.compareAt.toFixed(2)}</s>` : '';
+  const badge = p.discountPct > 0 ? `<span class="nn-badge">-${p.discountPct}%</span>` : '';
+
+  modal.innerHTML = `
+    <button class="nn-modal-close" aria-label="Close">×</button>
+    <div class="nn-modal-grid">
+      <div class="nn-gallery">
+        <div class="nn-gallery-main">${badge}${gallery}</div>
+        <div class="nn-thumbs">${thumbs}</div>
+      </div>
+      <div class="nn-modal-info">
+        <div class="nn-modal-cat">${esc(p.ageGroup)} · ${esc(p.category)}</div>
+        <h2 class="nn-modal-ttl">${esc(p.title)}</h2>
+        <div class="nn-modal-price">$${p.price.toFixed(2)} ${compare}</div>
+        <div class="nn-modal-label">Colors</div>
+        <div class="nn-modal-colors">${colorDots || '<span class="nn-muted">—</span>'}</div>
+        <div class="nn-modal-label">Sizes <span class="nn-muted">(greyed = sold out)</span></div>
+        <div class="nn-modal-sizes">${sizeCells || '<span class="nn-muted">—</span>'}</div>
+        <a class="nn-buy" href="${esc(p.productUrl)}" target="_blank" rel="noopener">View on 260 Sample Sale →</a>
+      </div>
+    </div>`;
+
+  // gallery switching
+  const mains = modal.querySelectorAll('.nn-gallery-main img');
+  modal.querySelectorAll('.nn-thumb').forEach((t) => t.addEventListener('click', () => {
+    const i = t.dataset.i;
+    modal.querySelectorAll('.nn-thumb').forEach((x) => x.classList.toggle('active', x === t));
+    mains.forEach((m) => m.classList.toggle('active', m.dataset.i === i));
+  }));
+  modal.querySelector('.nn-modal-close').addEventListener('click', closeModal);
+  backdrop.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() { backdrop.classList.add('hidden'); document.body.style.overflow = ''; }
+backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 // ---- events ----
 els.loadMore.addEventListener('click', renderNextBatch);
