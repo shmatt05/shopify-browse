@@ -122,3 +122,18 @@ test('filterProducts: size+inStock requires an available matching variant', () =
   const f = emptyFilters(); f.inStock = true; f.sizes = new Set(['4-5 Years']);
   assert.equal(filterProducts(P, f).length, 0); // Zip Hoodie has the size but it is sold out
 });
+
+test('filterProducts: size+inStock excludes product whose requested size is only on a sold-out variant', () => {
+  const prod = [{
+    title: 'Mixed Tee', rawTitle: 'Kid | Mixed Tee | Black', category: 'Tops', ageGroup: 'Kid',
+    colors: ['Black'], sizes: ['2-3 Years', '4-5 Years'], price: 9.99, inStock: true,
+    variants: [
+      { color: 'Black', size: '2-3 Years', available: true },   // in stock, but NOT the requested size
+      { color: 'Black', size: '4-5 Years', available: false },  // requested size, but sold out
+    ],
+  }];
+  const f = emptyFilters(); f.inStock = true; f.sizes = new Set(['4-5 Years']);
+  assert.equal(filterProducts(prod, f).length, 0); // excluded: 4-5 Years only on a sold-out variant
+  const f2 = emptyFilters(); f2.inStock = false; f2.sizes = new Set(['4-5 Years']);
+  assert.equal(filterProducts(prod, f2).length, 1); // included when not requiring stock
+});
