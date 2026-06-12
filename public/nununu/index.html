@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nununu — Sample Sale</title>
+  <meta name="description" content="Browse NUNUNU kids' sample-sale products with full filtering.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <header class="nn-header">
+    <div class="nn-logo">nununu<span>sample sale</span></div>
+    <input id="search" class="nn-search" type="search" placeholder="Search products…" autocomplete="off">
+    <select id="sort" class="nn-sort">
+      <option value="newest">Newest</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="discount">Biggest Discount</option>
+    </select>
+  </header>
+
+  <div id="filter-bar" class="nn-filter-bar"><!-- chip filters injected by app.js --></div>
+  <div id="active-filters" class="nn-active-filters"></div>
+
+  <main class="nn-main">
+    <div id="status" class="nn-status">Loading nununu products…</div>
+    <div id="grid" class="nn-grid"></div>
+    <div id="load-more-wrap" class="nn-load-more-wrap hidden">
+      <button id="load-more" class="nn-load-more">Load more</button>
+    </div>
+  </main>
+
+  <div id="modal-backdrop" class="nn-modal-backdrop hidden">
+    <div id="modal" class="nn-modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
