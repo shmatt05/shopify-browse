@@ -193,3 +193,21 @@ test('buildCheckoutUrl builds a Shopify cart permalink', () => {
   assert.equal(buildCheckoutUrl([], 'x'), '');
   assert.equal(buildCheckoutUrl(null, 'x'), '');
 });
+
+test('buildFacets size/color counts are availability-aware when inStock is set', () => {
+  const products = [{
+    category: 'Boots', ageGroup: 'Kid', price: 5,
+    colors: ['Black'], sizes: ['35-36', '37-38'],
+    variants: [
+      { color: 'Black', size: '35-36', available: false },
+      { color: 'Black', size: '37-38', available: true },
+    ],
+  }];
+  // default (offered): 35-36 is counted
+  assert.equal(buildFacets(products).sizes.find((s) => s.value === '35-36').count, 1);
+  // inStock-aware: 35-36 has no available variant -> not counted
+  const f = buildFacets(products, { inStock: true });
+  assert.equal((f.sizes.find((s) => s.value === '35-36') || { count: 0 }).count, 0);
+  assert.equal(f.sizes.find((s) => s.value === '37-38').count, 1);
+  assert.equal(f.colors.find((c) => c.value === 'Black').count, 1);
+});

@@ -353,7 +353,7 @@ function priceDropdown() {
 // recompute facet counts against the currently filtered set, while keeping every
 // option visible (options not in the filtered set show count 0 rather than vanishing).
 function refreshCounts() {
-  const live = buildFacets(filterProducts(state.all, state.filters));
+  const live = buildFacets(filterProducts(state.all, state.filters), { inStock: state.filters.inStock });
   const full = buildFacets(state.all);
   const merge = (fullArr, liveArr) => {
     const m = new Map(liveArr.map((o) => [o.value, o.count]));

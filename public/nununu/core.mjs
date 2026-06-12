@@ -108,12 +108,19 @@ function orderByList(list) {
   };
 }
 
-export function buildFacets(products) {
+export function buildFacets(products, opts = {}) {
+  const inStock = !!opts.inStock;
   const prices = products.map((p) => p.price).filter((n) => typeof n === 'number' && !Number.isNaN(n));
+  const pickColors = inStock
+    ? (p) => [...new Set((p.variants || []).filter((v) => v.available).map((v) => v.color).filter(Boolean))]
+    : (p) => p.colors;
+  const pickSizes = inStock
+    ? (p) => [...new Set((p.variants || []).filter((v) => v.available).map((v) => v.size).filter(Boolean))]
+    : (p) => p.sizes;
   return {
     categories: counted(tally(products, (p) => p.category), (a, b) => a.value.localeCompare(b.value)),
-    colors: counted(tally(products, (p) => p.colors), (a, b) => b.count - a.count || a.value.localeCompare(b.value)),
-    sizes: counted(tally(products, (p) => p.sizes), orderByList(SIZE_ORDER)),
+    colors: counted(tally(products, pickColors), (a, b) => b.count - a.count || a.value.localeCompare(b.value)),
+    sizes: counted(tally(products, pickSizes), orderByList(SIZE_ORDER)),
     ages: counted(tally(products, (p) => p.ageGroup), orderByList(AGE_GROUP_ORDER)),
     priceMin: prices.length ? Math.min(...prices) : 0,
     priceMax: prices.length ? Math.max(...prices) : 0,
