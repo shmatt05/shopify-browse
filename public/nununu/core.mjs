@@ -30,7 +30,7 @@ export function normalizeProduct(raw, storeDomain) {
   const prices = variants.map((v) => v.price).filter((n) => !Number.isNaN(n));
   const price = prices.length ? Math.min(...prices) : 0;
   const rep = variants.find((v) => v.price === price) || variants[0] || {};
-  const compareAt = rep.compareAt && rep.compareAt > price ? rep.compareAt : null;
+  const compareAt = price > 0 && rep.compareAt && rep.compareAt > price ? rep.compareAt : null;
   const discountPct = compareAt ? Math.round((1 - price / compareAt) * 100) : 0;
 
   return {
@@ -47,7 +47,7 @@ export function normalizeProduct(raw, storeDomain) {
     compareAt,
     discountPct,
     inStock: variants.some((v) => v.available),
-    images: (raw.images || []).map((i) => i.src),
+    images: (raw.images || []).map((i) => i.src).filter(Boolean),
     createdAt: raw.created_at || '',
     productUrl: `https://${storeDomain}/products/${raw.handle}`,
   };

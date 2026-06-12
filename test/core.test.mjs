@@ -45,3 +45,16 @@ test('normalizeProduct handles a 2-segment title and no compare price', () => {
   assert.equal(p.discountPct, 0);
   assert.equal(p.inStock, false);
 });
+
+test('normalizeProduct: all-NaN prices yield price 0 and no false discount; src-less images dropped', () => {
+  const p = normalizeProduct({
+    id: 1, handle: 'x', title: 'Kid | Thing | Black', product_type: 'T',
+    options: [{ name: 'Color', values: ['Black'] }, { name: 'Size', values: ['2'] }],
+    variants: [{ option1: 'Black', option2: '2', price: 'TBD', compare_at_price: '50.00', available: false }],
+    images: [{}, { src: 'https://cdn/ok.jpg' }],
+  }, 'd');
+  assert.equal(p.price, 0);
+  assert.equal(p.compareAt, null);
+  assert.equal(p.discountPct, 0);
+  assert.deepEqual(p.images, ['https://cdn/ok.jpg']);
+});
