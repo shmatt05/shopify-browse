@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeProduct, colorToHex } from '../public/nununu/core.mjs';
+import { normalizeProduct, colorToHex, buildFacets } from '../public/nununu/core.mjs';
 
 const RAW = {
   id: 123, handle: 'kid-tank-a-dress-vintage-grey',
@@ -66,4 +66,20 @@ test('colorToHex maps known names and falls back by keyword', () => {
   assert.equal(colorToHex('Black x Silver').toLowerCase(), '#111111'); // first token wins
   assert.equal(colorToHex('Some Unknown Olive Thing'), '#6b7a4f');     // keyword fallback
   assert.equal(colorToHex('Totally Unknown'), '#d8d2c6');              // default
+});
+
+const SAMPLE = [
+  { category: 'Leggings', colors: ['Black'], sizes: ['2-3 Years', '4-5 Years'], ageGroup: 'Kid', price: 8.99 },
+  { category: 'Leggings', colors: ['Powder Pink'], sizes: ['2-3 Years'], ageGroup: 'Kid', price: 12.99 },
+  { category: 'Hoodies', colors: ['Black', 'Heather Grey'], sizes: ['0-3 Months'], ageGroup: 'Newborn', price: 3.99 },
+];
+
+test('buildFacets counts each facet and orders sizes by age', () => {
+  const f = buildFacets(SAMPLE);
+  assert.deepEqual(f.categories, [{ value: 'Hoodies', count: 1 }, { value: 'Leggings', count: 2 }]); // alpha
+  assert.deepEqual(f.colors[0], { value: 'Black', count: 2 });   // count desc
+  assert.deepEqual(f.ages, [{ value: 'Newborn', count: 1 }, { value: 'Kid', count: 2 }]); // by AGE_GROUP_ORDER (Newborn first)
+  assert.deepEqual(f.sizes.map((s) => s.value), ['0-3 Months', '2-3 Years', '4-5 Years']); // age-ordered
+  assert.equal(f.priceMin, 3.99);
+  assert.equal(f.priceMax, 12.99);
 });

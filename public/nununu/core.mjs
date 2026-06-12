@@ -78,3 +78,43 @@ export function colorToHex(name) {
   }
   return '#d8d2c6';
 }
+
+export const AGE_GROUP_ORDER = ['Newborn', 'Kid', 'Girl', 'Men', 'Women', 'Unisex'];
+export const SIZE_ORDER = [
+  'NB', '0-3 Months', '3-6 Months', '0-6 Months', '6-12 Months', '12-18 Months', '18-24 Months',
+  '1', '2', '3',
+  '2-3 Years', '3-4 Years', '4-5 Years', '6-7 Years', '8-9 Years', '10-11 Years', '12-14 Years', '15-16 Years',
+  'XS', 'S', 'S-M', 'M', 'L', 'L-XL', 'XL', 'XXL', 'OS',
+];
+
+function counted(map, orderFn) {
+  const arr = [...map.entries()].map(([value, count]) => ({ value, count }));
+  arr.sort(orderFn);
+  return arr;
+}
+function tally(products, pick) {
+  const m = new Map();
+  for (const p of products) for (const v of [].concat(pick(p)).filter(Boolean)) m.set(v, (m.get(v) || 0) + 1);
+  return m;
+}
+function orderByList(list) {
+  return (a, b) => {
+    const ia = list.indexOf(a.value), ib = list.indexOf(b.value);
+    if (ia === -1 && ib === -1) return a.value.localeCompare(b.value);
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  };
+}
+
+export function buildFacets(products) {
+  const prices = products.map((p) => p.price).filter((n) => typeof n === 'number' && !Number.isNaN(n));
+  return {
+    categories: counted(tally(products, (p) => p.category), (a, b) => a.value.localeCompare(b.value)),
+    colors: counted(tally(products, (p) => p.colors), (a, b) => b.count - a.count || a.value.localeCompare(b.value)),
+    sizes: counted(tally(products, (p) => p.sizes), orderByList(SIZE_ORDER)),
+    ages: counted(tally(products, (p) => p.ageGroup), orderByList(AGE_GROUP_ORDER)),
+    priceMin: prices.length ? Math.min(...prices) : 0,
+    priceMax: prices.length ? Math.max(...prices) : 0,
+  };
+}
