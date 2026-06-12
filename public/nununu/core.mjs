@@ -52,3 +52,29 @@ export function normalizeProduct(raw, storeDomain) {
     productUrl: `https://${storeDomain}/products/${raw.handle}`,
   };
 }
+
+const COLOR_MAP = {
+  black: '#111111', white: '#ffffff', 'heather grey': '#b8b3aa', 'heather gray': '#b8b3aa',
+  grey: '#9a948b', gray: '#9a948b', 'charcoal grey': '#454545', 'smokey grey': '#7d7a73',
+  'vintage grey': '#a7a097', 'ice grey': '#d2cfc8', 'dusty heather grey': '#bdb6a8',
+  graphite: '#3a3a3a', iron: '#5a5a5a', silver: '#c8c8c8', stone: '#cfc7b8',
+  natural: '#e8e1d2', nude: '#e6cdb8', cream: '#f3ecd9', beige: '#e3d6bf',
+  'powder pink': '#f4c6d3', pink: '#f3a6bd', 'hot pink': '#e84a86', 'lava pink': '#e98aa0',
+  red: '#c0392b', orange: '#e07b39', yellow: '#e8c44d', 'dusty yellow': '#cbb56a',
+  'lava yellow': '#d9b94a', 'hot lime': '#b5d33a', green: '#4f7a4f', olive: '#6b7a4f',
+  'moss green': '#6f7a4a', 'rusty green': '#6a7350', blue: '#4a6b9a', 'dirty blue': '#6f86a0',
+  denim: '#5a6b85', navy: '#2c3550', mocha: '#7a5a45', 'earth brown': '#6b4f3a', brown: '#6b4f3a',
+};
+const COLOR_KEYWORDS = ['black', 'white', 'grey', 'gray', 'pink', 'red', 'orange', 'yellow', 'lime',
+  'green', 'olive', 'blue', 'denim', 'navy', 'mocha', 'brown', 'silver', 'natural', 'nude', 'cream', 'beige'];
+
+export function colorToHex(name) {
+  const n = String(name || '').toLowerCase().trim();
+  const first = n.split(/\s+x\s+/)[0].trim(); // "black x silver" -> "black"
+  if (COLOR_MAP[first]) return COLOR_MAP[first];
+  if (COLOR_MAP[n]) return COLOR_MAP[n];
+  for (const kw of COLOR_KEYWORDS) {
+    if (n.includes(kw) && COLOR_MAP[kw]) return COLOR_MAP[kw];
+  }
+  return '#d8d2c6';
+}

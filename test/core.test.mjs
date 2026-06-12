@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeProduct } from '../public/nununu/core.mjs';
+import { normalizeProduct, colorToHex } from '../public/nununu/core.mjs';
 
 const RAW = {
   id: 123, handle: 'kid-tank-a-dress-vintage-grey',
@@ -57,4 +57,13 @@ test('normalizeProduct: all-NaN prices yield price 0 and no false discount; src-
   assert.equal(p.compareAt, null);
   assert.equal(p.discountPct, 0);
   assert.deepEqual(p.images, ['https://cdn/ok.jpg']);
+});
+
+test('colorToHex maps known names and falls back by keyword', () => {
+  assert.equal(colorToHex('Black'), '#111111');
+  assert.equal(colorToHex('Heather Grey'), '#b8b3aa');
+  assert.equal(colorToHex('Powder Pink'), '#f4c6d3');
+  assert.equal(colorToHex('Black x Silver').toLowerCase(), '#111111'); // first token wins
+  assert.equal(colorToHex('Some Unknown Olive Thing'), '#6b7a4f');     // keyword fallback
+  assert.equal(colorToHex('Totally Unknown'), '#d8d2c6');              // default
 });
