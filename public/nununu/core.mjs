@@ -17,6 +17,7 @@ export function normalizeProduct(raw, storeDomain) {
   const sizeIdx = optionIndex(options, 'size');
 
   const variants = (raw.variants || []).map((v) => ({
+    id: v.id,
     color: colorIdx >= 0 ? v[`option${colorIdx + 1}`] : null,
     size: sizeIdx >= 0 ? v[`option${sizeIdx + 1}`] : null,
     price: parseFloat(v.price),
@@ -144,4 +145,14 @@ export function sortProducts(products, sort) {
     default: out.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break;
   }
   return out;
+}
+
+export function findVariant(product, color, size) {
+  return (product.variants || []).find(
+    (v) => v.size === size && (color == null || v.color === color)) || null;
+}
+
+export function buildCheckoutUrl(variantIds, storeDomain) {
+  if (!variantIds || !variantIds.length) return '';
+  return `https://${storeDomain}/cart/${variantIds.map((id) => `${id}:1`).join(',')}`;
 }

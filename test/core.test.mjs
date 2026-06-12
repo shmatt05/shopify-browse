@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeProduct, colorToHex, buildFacets, filterProducts, sortProducts } from '../public/nununu/core.mjs';
+import { normalizeProduct, colorToHex, buildFacets, filterProducts, sortProducts, findVariant, buildCheckoutUrl } from '../public/nununu/core.mjs';
 
 const RAW = {
   id: 123, handle: 'kid-tank-a-dress-vintage-grey',
@@ -158,4 +158,38 @@ test('sortProducts newest by createdAt desc', () => {
 });
 test('sortProducts discount desc', () => {
   assert.deepEqual(sortProducts(S, 'discount').map((p) => p.title), ['B', 'C', 'A']);
+});
+
+test('normalizeProduct keeps the Shopify variant id', () => {
+  const p = normalizeProduct({
+    id: 1, handle: 'h', title: 'Kid | Thing | Black', product_type: 'T',
+    options: [{ name: 'Color', values: ['Black'] }, { name: 'Size', values: ['2'] }],
+    variants: [{ id: 99001, option1: 'Black', option2: '2', price: '5', available: true }],
+    images: [],
+  }, 'd');
+  assert.equal(p.variants[0].id, 99001);
+});
+
+test('findVariant matches by color + size, null when absent', () => {
+  const prod = { variants: [
+    { id: 1, color: 'Black', size: '2', available: true },
+    { id: 2, color: 'Black', size: '3', available: false },
+    { id: 3, color: 'Red', size: '2', available: true },
+  ] };
+  assert.equal(findVariant(prod, 'Black', '2').id, 1);
+  assert.equal(findVariant(prod, 'Red', '2').id, 3);
+  assert.equal(findVariant(prod, 'Black', '99'), null);
+});
+
+test('findVariant ignores color when none is given (single/no-color products)', () => {
+  const prod = { variants: [{ id: 7, color: null, size: 'OS', available: true }] };
+  assert.equal(findVariant(prod, null, 'OS').id, 7);
+});
+
+test('buildCheckoutUrl builds a Shopify cart permalink', () => {
+  assert.equal(
+    buildCheckoutUrl([111, 222], '260-sample-sale.myshopify.com'),
+    'https://260-sample-sale.myshopify.com/cart/111:1,222:1');
+  assert.equal(buildCheckoutUrl([], 'x'), '');
+  assert.equal(buildCheckoutUrl(null, 'x'), '');
 });
