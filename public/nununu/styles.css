@@ -95,3 +95,12 @@ body{margin:0;font-family:'Poppins',system-ui,sans-serif;background:var(--bg);co
 .nn-cart-act{flex:1;border:1px solid var(--line);background:#fff;border-radius:18px;padding:9px 0;font:inherit;font-size:12px;cursor:pointer}
 .nn-cart-checkout{background:var(--accent);color:#fff;border-color:var(--accent)}
 .nn-cart-copy.copied{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.nn-color-opt{width:22px;height:22px;border:2px solid transparent;cursor:pointer;padding:0}
+.nn-color-opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px #fff inset}
+.nn-size-opt{cursor:pointer;background:#fff;font:inherit}
+.nn-size-opt.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nn-size-opt.out{cursor:not-allowed}
+.nn-add{display:block;width:100%;margin-top:20px;background:var(--accent);color:#fff;border:none;border-radius:22px;padding:13px 0;font:inherit;font-size:14px;cursor:pointer}
+.nn-add:disabled{background:#cfc8bd;cursor:not-allowed}
+.nn-buy-secondary{display:inline-block;margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line);padding:9px 18px;font-size:12px}
+.nn-buy-secondary:hover{background:#f6f3ee}

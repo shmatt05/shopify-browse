@@ -1,4 +1,4 @@
-import { normalizeProduct, buildFacets, filterProducts, sortProducts, colorToHex } from './core.mjs';
+import { normalizeProduct, buildFacets, filterProducts, sortProducts, colorToHex, findVariant } from './core.mjs';
 import { mountCart, addToCart } from './cart.js';
 
 const STORE = '260-sample-sale';
@@ -149,12 +149,11 @@ function openModal(p) {
     `<img src="${esc(src)}" class="${i === 0 ? 'active' : ''}" data-i="${i}" loading="lazy" alt="${esc(p.title)}">`).join('');
   const thumbs = p.images.map((src, i) =>
     `<button class="nn-thumb ${i === 0 ? 'active' : ''}" data-i="${i}"><img src="${esc(src)}" alt=""></button>`).join('');
-  const colorDots = p.colors.map((c) =>
-    `<span class="nn-dot" title="${esc(c)}" style="background:${esc(colorToHex(c))}"></span>`).join('');
-  // size availability: a size is available if any variant with that size is available
-  const sizeCells = p.sizes.map((s) => {
+  const colorBtns = p.colors.map((c, i) =>
+    `<button class="nn-dot nn-color-opt${(p.colors.length === 1 || i === 0) ? ' sel' : ''}" data-color="${esc(c)}" title="${esc(c)}" style="background:${esc(colorToHex(c))}"></button>`).join('');
+  const sizeBtns = p.sizes.map((s) => {
     const avail = p.variants.some((v) => v.size === s && v.available);
-    return `<span class="nn-size ${avail ? '' : 'out'}">${esc(s)}</span>`;
+    return `<button class="nn-size nn-size-opt${avail ? '' : ' out'}" data-size="${esc(s)}"${avail ? '' : ' disabled'}>${esc(s)}</button>`;
   }).join('');
   const compare = p.compareAt ? `<s>$${p.compareAt.toFixed(2)}</s>` : '';
   const badge = p.discountPct > 0 ? `<span class="nn-badge">-${p.discountPct}%</span>` : '';
@@ -170,11 +169,12 @@ function openModal(p) {
         <div class="nn-modal-cat">${esc(p.ageGroup)} · ${esc(p.category)}</div>
         <h2 class="nn-modal-ttl">${esc(p.title)}</h2>
         <div class="nn-modal-price">$${p.price.toFixed(2)} ${compare}</div>
-        <div class="nn-modal-label">Colors</div>
-        <div class="nn-modal-colors">${colorDots || '<span class="nn-muted">—</span>'}</div>
-        <div class="nn-modal-label">Sizes <span class="nn-muted">(greyed = sold out)</span></div>
-        <div class="nn-modal-sizes">${sizeCells || '<span class="nn-muted">—</span>'}</div>
-        <a class="nn-buy" href="${esc(p.productUrl)}" target="_blank" rel="noopener">View on 260 Sample Sale →</a>
+        <div class="nn-modal-label">Color</div>
+        <div class="nn-modal-colors">${colorBtns || '<span class="nn-muted">—</span>'}</div>
+        <div class="nn-modal-label">Size <span class="nn-muted">(greyed = sold out)</span></div>
+        <div class="nn-modal-sizes">${sizeBtns || '<span class="nn-muted">—</span>'}</div>
+        <button class="nn-add" id="nn-add" disabled>Select a size</button>
+        <a class="nn-buy nn-buy-secondary" href="${esc(p.productUrl)}" target="_blank" rel="noopener">View on 260 Sample Sale →</a>
       </div>
     </div>`;
 
@@ -185,6 +185,36 @@ function openModal(p) {
     modal.querySelectorAll('.nn-thumb').forEach((x) => x.classList.toggle('active', x === t));
     mains.forEach((m) => m.classList.toggle('active', m.dataset.i === i));
   }));
+
+  // size/color selection + add to cart
+  let selColor = p.colors.length ? p.colors[0] : null;
+  let selSize = null;
+  const addBtn = modal.querySelector('#nn-add');
+  function refreshAdd() {
+    const v = selSize ? findVariant(p, selColor, selSize) : null;
+    const ok = !!(v && v.available);
+    addBtn.disabled = !ok;
+    addBtn.textContent = !selSize ? 'Select a size' : (ok ? 'Add to cart' : 'Unavailable');
+  }
+  modal.querySelectorAll('.nn-color-opt').forEach((b) => b.addEventListener('click', () => {
+    selColor = b.dataset.color;
+    modal.querySelectorAll('.nn-color-opt').forEach((x) => x.classList.toggle('sel', x === b));
+    refreshAdd();
+  }));
+  modal.querySelectorAll('.nn-size-opt:not(.out)').forEach((b) => b.addEventListener('click', () => {
+    selSize = b.dataset.size;
+    modal.querySelectorAll('.nn-size-opt').forEach((x) => x.classList.toggle('sel', x === b));
+    refreshAdd();
+  }));
+  addBtn.addEventListener('click', () => {
+    const v = findVariant(p, selColor, selSize);
+    if (!v || !v.available) return;
+    addToCart({ id: v.id, productTitle: p.title, color: selColor, size: selSize, price: v.price, image: p.images[0] || '' });
+    addBtn.textContent = 'Added ✓';
+    setTimeout(() => { addBtn.textContent = 'Add to cart'; }, 1400);
+  });
+  refreshAdd();
+
   modal.querySelector('.nn-modal-close').addEventListener('click', closeModal);
   __modalLastFocus = document.activeElement;
   backdrop.classList.remove('hidden');
