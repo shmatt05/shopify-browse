@@ -94,7 +94,7 @@ function applyAndRender() {
       for (const g of GROUPS) state.filters[g.key].clear();
       state.filters.search = ''; els.search.value = '';
       state.filters.priceMin = state.facets.priceMin; state.filters.priceMax = state.facets.priceMax;
-      buildFilterBar(); renderActive(); syncUrl(); applyAndRender();
+      buildFilterBar(); renderActive(); syncUrl(); applyAndRender(); refreshCounts();
     });
     return;
   }
