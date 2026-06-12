@@ -24,10 +24,17 @@ const els = {
   sort: document.getElementById('sort'),
 };
 
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+let __cbSeq = 0;
+
 // ---- JSONP fetch (one page per script tag; no CORS) ----
 function fetchPage(page) {
   return new Promise((resolve) => {
-    const cb = `__nnCb_${page}_${Date.now()}`;
+    const cb = `__nnCb_${page}_${__cbSeq++}`;
     const script = document.createElement('script');
     const timeout = setTimeout(() => { cleanup(); resolve(null); }, 20000);
     function cleanup() {
@@ -93,22 +100,25 @@ function card(p) {
   const img = p.images[0] || '';
   const img2 = p.images[1] || img;
   const swatches = p.colors.slice(0, 5)
-    .map((c) => `<span title="${c}" style="background:${colorToHex(c)}"></span>`).join('');
+    .map((c) => `<span title="${esc(c)}" style="background:${esc(colorToHex(c))}"></span>`).join('');
   const badge = p.discountPct > 0 ? `<span class="nn-badge">-${p.discountPct}%</span>` : '';
   const compare = p.compareAt ? `<s>$${p.compareAt.toFixed(2)}</s>` : '';
   el.innerHTML = `
-    <div class="nn-img" data-img2="${img2}">
+    <div class="nn-img" data-img2="${esc(img2)}">
       ${badge}
-      <img loading="lazy" src="${img}" alt="${p.title}">
+      <img loading="lazy" src="${esc(img)}" alt="${esc(p.title)}">
     </div>
     <div class="nn-swatches">${swatches}</div>
     <div class="nn-card-meta">
-      <div class="nn-card-ttl">${p.title}</div>
+      <div class="nn-card-ttl">${esc(p.title)}</div>
       <div class="nn-card-price">$${p.price.toFixed(2)} ${compare}</div>
     </div>`;
   const imgEl = el.querySelector('img');
-  el.querySelector('.nn-img').addEventListener('mouseenter', () => { imgEl.src = img2; });
-  el.querySelector('.nn-img').addEventListener('mouseleave', () => { imgEl.src = img; });
+  if (img2 !== img) {
+    const imgDiv = el.querySelector('.nn-img');
+    imgDiv.addEventListener('mouseenter', () => { imgEl.src = img2; });
+    imgDiv.addEventListener('mouseleave', () => { imgEl.src = img; });
+  }
   el.addEventListener('click', () => openModal(p));
   return el;
 }
