@@ -151,10 +151,8 @@ function openModal(p) {
     `<button class="nn-thumb ${i === 0 ? 'active' : ''}" data-i="${i}"><img src="${esc(src)}" alt=""></button>`).join('');
   const colorBtns = p.colors.map((c, i) =>
     `<button class="nn-dot nn-color-opt${(p.colors.length === 1 || i === 0) ? ' sel' : ''}" data-color="${esc(c)}" title="${esc(c)}" style="background:${esc(colorToHex(c))}"></button>`).join('');
-  const sizeBtns = p.sizes.map((s) => {
-    const avail = p.variants.some((v) => v.size === s && v.available);
-    return `<button class="nn-size nn-size-opt${avail ? '' : ' out'}" data-size="${esc(s)}"${avail ? '' : ' disabled'}>${esc(s)}</button>`;
-  }).join('');
+  const sizeBtns = p.sizes.map((s) =>
+    `<button class="nn-size nn-size-opt" data-size="${esc(s)}">${esc(s)}</button>`).join('');
   const compare = p.compareAt ? `<s>$${p.compareAt.toFixed(2)}</s>` : '';
   const badge = p.discountPct > 0 ? `<span class="nn-badge">-${p.discountPct}%</span>` : '';
 
@@ -190,6 +188,13 @@ function openModal(p) {
   let selColor = p.colors.length ? p.colors[0] : null;
   let selSize = null;
   const addBtn = modal.querySelector('#nn-add');
+  function paintSizes() {
+    modal.querySelectorAll('.nn-size-opt').forEach((b) => {
+      const avail = p.variants.some((v) => v.size === b.dataset.size && (selColor == null || v.color === selColor) && v.available);
+      b.classList.toggle('out', !avail);
+      b.disabled = !avail;
+    });
+  }
   function refreshAdd() {
     const v = selSize ? findVariant(p, selColor, selSize) : null;
     const ok = !!(v && v.available);
@@ -201,9 +206,11 @@ function openModal(p) {
     modal.querySelectorAll('.nn-color-opt').forEach((x) => x.classList.toggle('sel', x === b));
     selSize = null;
     modal.querySelectorAll('.nn-size-opt').forEach((x) => x.classList.remove('sel'));
+    paintSizes();
     refreshAdd();
   }));
-  modal.querySelectorAll('.nn-size-opt:not(.out)').forEach((b) => b.addEventListener('click', () => {
+  modal.querySelectorAll('.nn-size-opt').forEach((b) => b.addEventListener('click', () => {
+    if (b.disabled) return;
     selSize = b.dataset.size;
     modal.querySelectorAll('.nn-size-opt').forEach((x) => x.classList.toggle('sel', x === b));
     refreshAdd();
@@ -216,6 +223,7 @@ function openModal(p) {
     addBtn.disabled = true;
     setTimeout(() => { addBtn.disabled = false; addBtn.textContent = 'Add to cart'; }, 1400);
   });
+  paintSizes();
   refreshAdd();
 
   modal.querySelector('.nn-modal-close').addEventListener('click', closeModal);
