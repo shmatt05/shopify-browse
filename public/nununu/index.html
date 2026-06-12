@@ -7,14 +7,14 @@
   <meta name="description" content="Browse NUNUNU kids' sample-sale products with full filtering.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=1">
 </head>
 <body>
   <header class="nn-header">
     <div class="nn-logo">nununu<span>sample sale</span></div>
-    <input id="search" class="nn-search" type="search" placeholder="Search products…" autocomplete="off">
-    <select id="sort" class="nn-sort">
+    <input id="search" class="nn-search" type="search" placeholder="Search products…" autocomplete="off" aria-label="Search products">
+    <select id="sort" class="nn-sort" aria-label="Sort products by">
       <option value="newest">Newest</option>
       <option value="price-asc">Price: Low to High</option>
       <option value="price-desc">Price: High to Low</option>
@@ -34,7 +34,7 @@
   </main>
 
   <div id="modal-backdrop" class="nn-modal-backdrop hidden">
-    <div id="modal" class="nn-modal" role="dialog" aria-modal="true"></div>
+    <div id="modal" class="nn-modal" role="dialog" aria-modal="true" aria-label="Product detail"></div>
   </div>
 
   <script type="module" src="app.js?v=1"></script>
