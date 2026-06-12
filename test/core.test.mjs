@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeProduct } from '../public/nununu/core.mjs';
+
+const RAW = {
+  id: 123, handle: 'kid-tank-a-dress-vintage-grey',
+  title: 'Kid | Tank A Dress | Vintage Grey',
+  vendor: 'NUNUNU', product_type: 'A Dresses', created_at: '2023-04-01T00:00:00-04:00',
+  options: [{ name: 'Color', values: ['Vintage Grey'] }, { name: 'Size', values: ['2-3 Years', '4-5 Years'] }],
+  variants: [
+    { option1: 'Vintage Grey', option2: '2-3 Years', price: '8.99', compare_at_price: '29.00', available: true },
+    { option1: 'Vintage Grey', option2: '4-5 Years', price: '8.99', compare_at_price: '29.00', available: false },
+  ],
+  images: [{ src: 'https://cdn/a.jpg' }, { src: 'https://cdn/b.jpg' }],
+};
+
+test('normalizeProduct extracts a clean view model', () => {
+  const p = normalizeProduct(RAW, '260-sample-sale.myshopify.com');
+  assert.equal(p.id, 123);
+  assert.equal(p.title, 'Tank A Dress');        // middle segment, color stripped
+  assert.equal(p.ageGroup, 'Kid');
+  assert.equal(p.category, 'A Dresses');
+  assert.deepEqual(p.colors, ['Vintage Grey']);
+  assert.deepEqual(p.sizes, ['2-3 Years', '4-5 Years']);
+  assert.equal(p.price, 8.99);
+  assert.equal(p.compareAt, 29);
+  assert.equal(p.discountPct, 69);              // round((1 - 8.99/29) * 100)
+  assert.equal(p.inStock, true);                // first variant available
+  assert.deepEqual(p.images, ['https://cdn/a.jpg', 'https://cdn/b.jpg']);
+  assert.equal(p.productUrl, 'https://260-sample-sale.myshopify.com/products/kid-tank-a-dress-vintage-grey');
+  assert.equal(p.variants[1].available, false);
+  assert.equal(p.variants[1].size, '4-5 Years');
+});
+
+test('normalizeProduct handles a 2-segment title and no compare price', () => {
+  const p = normalizeProduct({
+    id: 9, handle: 'h', title: 'Newborn | Booties', vendor: 'NUNUNU', product_type: 'Boots', created_at: '2022-01-01',
+    options: [{ name: 'Color', values: ['Black'] }, { name: 'Size', values: ['NB'] }],
+    variants: [{ option1: 'Black', option2: 'NB', price: '5.00', compare_at_price: null, available: false }],
+    images: [],
+  }, 'd');
+  assert.equal(p.title, 'Booties');
+  assert.equal(p.ageGroup, 'Newborn');
+  assert.equal(p.compareAt, null);
+  assert.equal(p.discountPct, 0);
+  assert.equal(p.inStock, false);
+});
