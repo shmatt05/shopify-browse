@@ -40,3 +40,6 @@ build/
 emulator-data/
 firebase-export-*
 .qodo
+
+# Visual brainstorm companion (local, ephemeral)
+.superpowers/
