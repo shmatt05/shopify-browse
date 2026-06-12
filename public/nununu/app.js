@@ -86,6 +86,18 @@ function applyAndRender() {
   state.rendered = 0;
   els.grid.innerHTML = '';
   els.status.textContent = `Showing ${state.filtered.length} of ${state.all.length} products`;
+  if (state.filtered.length === 0) {
+    els.grid.innerHTML = '<div class="nn-empty">No products match these filters.<br><button class="nn-chip" id="nn-clear-empty">Clear filters</button></div>';
+    els.loadMoreWrap.classList.add('hidden');
+    const btn = document.getElementById('nn-clear-empty');
+    if (btn) btn.addEventListener('click', () => {
+      for (const g of GROUPS) state.filters[g.key].clear();
+      state.filters.search = ''; els.search.value = '';
+      state.filters.priceMin = state.facets.priceMin; state.filters.priceMax = state.facets.priceMax;
+      buildFilterBar(); renderActive(); syncUrl(); applyAndRender();
+    });
+    return;
+  }
   renderNextBatch();
 }
 
@@ -368,4 +380,13 @@ function readUrl() {
 }
 
 // ---- boot ----
-loadAll().then((raw) => { if (raw) init(raw); });
+function showFatal() {
+  els.status.innerHTML = 'Could not load products from the store. ';
+  const retry = document.createElement('button');
+  retry.className = 'nn-chip';
+  retry.textContent = 'Retry';
+  retry.addEventListener('click', () => { els.status.textContent = 'Loading nununu products…'; boot(); });
+  els.status.appendChild(retry);
+}
+function boot() { loadAll().then((raw) => { if (raw && raw.length) init(raw); else showFatal(); }); }
+boot();

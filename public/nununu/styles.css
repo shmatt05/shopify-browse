@@ -71,3 +71,5 @@ body{margin:0;font-family:'Poppins',system-ui,sans-serif;background:var(--bg);co
 .nn-size.out{color:#c9c4bb;text-decoration:line-through;background:#f6f4f0}
 .nn-buy{display:inline-block;margin-top:24px;background:var(--accent);color:#fff;text-decoration:none;border-radius:22px;padding:12px 24px;font-size:13px}
 .nn-muted{color:var(--muted);font-size:11px;text-transform:none;letter-spacing:0}
+.nn-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-size:14px}
+.nn-empty button{margin-top:14px}
