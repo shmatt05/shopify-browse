@@ -129,6 +129,7 @@ function card(p) {
 
 const backdrop = document.getElementById('modal-backdrop');
 const modal = document.getElementById('modal');
+let __modalLastFocus = null;
 
 function openModal(p) {
   const gallery = p.images.map((src, i) =>
@@ -172,12 +173,18 @@ function openModal(p) {
     mains.forEach((m) => m.classList.toggle('active', m.dataset.i === i));
   }));
   modal.querySelector('.nn-modal-close').addEventListener('click', closeModal);
+  __modalLastFocus = document.activeElement;
   backdrop.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  modal.querySelector('.nn-modal-close').focus();
 }
-function closeModal() { backdrop.classList.add('hidden'); document.body.style.overflow = ''; }
+function closeModal() {
+  backdrop.classList.add('hidden');
+  document.body.style.overflow = '';
+  if (__modalLastFocus && typeof __modalLastFocus.focus === 'function') { __modalLastFocus.focus(); __modalLastFocus = null; }
+}
 backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) closeModal(); });
 
 // ---- events ----
 els.loadMore.addEventListener('click', renderNextBatch);
