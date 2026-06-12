@@ -133,3 +133,15 @@ export function filterProducts(products, f) {
     return true;
   });
 }
+
+export function sortProducts(products, sort) {
+  const out = [...products];
+  switch (sort) {
+    case 'price-asc': out.sort((a, b) => a.price - b.price); break;
+    case 'price-desc': out.sort((a, b) => b.price - a.price); break;
+    case 'discount': out.sort((a, b) => b.discountPct - a.discountPct); break;
+    case 'newest':
+    default: out.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break;
+  }
+  return out;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeProduct, colorToHex, buildFacets, filterProducts } from '../public/nununu/core.mjs';
+import { normalizeProduct, colorToHex, buildFacets, filterProducts, sortProducts } from '../public/nununu/core.mjs';
 
 const RAW = {
   id: 123, handle: 'kid-tank-a-dress-vintage-grey',
@@ -136,4 +136,26 @@ test('filterProducts: size+inStock excludes product whose requested size is only
   assert.equal(filterProducts(prod, f).length, 0); // excluded: 4-5 Years only on a sold-out variant
   const f2 = emptyFilters(); f2.inStock = false; f2.sizes = new Set(['4-5 Years']);
   assert.equal(filterProducts(prod, f2).length, 1); // included when not requiring stock
+});
+
+const S = [
+  { title: 'A', price: 20, discountPct: 10, createdAt: '2021-01-01' },
+  { title: 'B', price: 5, discountPct: 80, createdAt: '2024-06-01' },
+  { title: 'C', price: 12, discountPct: 50, createdAt: '2023-01-01' },
+];
+
+test('sortProducts does not mutate input', () => {
+  const copy = [...S];
+  sortProducts(S, 'price-asc');
+  assert.deepEqual(S.map((p) => p.title), copy.map((p) => p.title));
+});
+test('sortProducts price-asc / price-desc', () => {
+  assert.deepEqual(sortProducts(S, 'price-asc').map((p) => p.title), ['B', 'C', 'A']);
+  assert.deepEqual(sortProducts(S, 'price-desc').map((p) => p.title), ['A', 'C', 'B']);
+});
+test('sortProducts newest by createdAt desc', () => {
+  assert.deepEqual(sortProducts(S, 'newest').map((p) => p.title), ['B', 'C', 'A']);
+});
+test('sortProducts discount desc', () => {
+  assert.deepEqual(sortProducts(S, 'discount').map((p) => p.title), ['B', 'C', 'A']);
 });
