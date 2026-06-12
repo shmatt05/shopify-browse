@@ -76,6 +76,7 @@ function init(rawProducts) {
   readUrl();
   buildFilterBar();
   renderActive();
+  refreshCounts();
   applyAndRender();
 }
 
@@ -227,12 +228,12 @@ function priceDropdown() {
   const pminr = panel.querySelector('#pminr'), pmaxr = panel.querySelector('#pmaxr');
   function update() {
     let a = Number(pminr.value), b = Number(pmaxr.value);
-    if (a > b) [a, b] = [b, a];
+    if (a > b) { [a, b] = [b, a]; pminr.value = a; pmaxr.value = b; }
     state.filters.priceMin = a; state.filters.priceMax = b;
     panel.querySelector('#pmin').textContent = a; panel.querySelector('#pmax').textContent = b;
     btn.classList.toggle('on', a > lo || b < hi);
     btn.textContent = (a > lo || b < hi) ? `Price $${a}–$${b}` : 'Price ▾';
-    syncUrl(); applyAndRender();
+    syncUrl(); applyAndRender(); refreshCounts();
   }
   pminr.addEventListener('input', update); pmaxr.addEventListener('input', update);
   btn.addEventListener('click', () => {
@@ -271,7 +272,7 @@ function renderActive() {
     c.innerHTML = `${esc(label)} <i>×</i>`;
     c.addEventListener('click', () => {
       state.filters[key].delete(v);
-      buildFilterBar(); syncUrl(); applyAndRender(); renderActive();
+      buildFilterBar(); syncUrl(); applyAndRender(); renderActive(); refreshCounts();
     });
     activeWrap.appendChild(c);
   }
@@ -281,7 +282,7 @@ function renderActive() {
     clear.textContent = 'Clear all';
     clear.addEventListener('click', () => {
       for (const g of GROUPS) state.filters[g.key].clear();
-      buildFilterBar(); syncUrl(); applyAndRender(); renderActive();
+      buildFilterBar(); syncUrl(); applyAndRender(); renderActive(); refreshCounts();
     });
     activeWrap.appendChild(clear);
   }
