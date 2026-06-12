@@ -118,3 +118,18 @@ export function buildFacets(products) {
     priceMax: prices.length ? Math.max(...prices) : 0,
   };
 }
+
+export function filterProducts(products, f) {
+  const q = (f.search || '').toLowerCase().trim();
+  return products.filter((p) => {
+    if (f.inStock && !p.inStock) return false;
+    if (f.categories.size && !f.categories.has(p.category)) return false;
+    if (f.ages.size && !f.ages.has(p.ageGroup)) return false;
+    if (typeof f.priceMin === 'number' && p.price < f.priceMin) return false;
+    if (typeof f.priceMax === 'number' && p.price > f.priceMax) return false;
+    if (q && !`${p.title} ${p.rawTitle}`.toLowerCase().includes(q)) return false;
+    if (f.colors.size && !p.variants.some((v) => f.colors.has(v.color) && (!f.inStock || v.available))) return false;
+    if (f.sizes.size && !p.variants.some((v) => f.sizes.has(v.size) && (!f.inStock || v.available))) return false;
+    return true;
+  });
+}

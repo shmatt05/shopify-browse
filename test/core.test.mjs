@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeProduct, colorToHex, buildFacets } from '../public/nununu/core.mjs';
+import { normalizeProduct, colorToHex, buildFacets, filterProducts } from '../public/nununu/core.mjs';
 
 const RAW = {
   id: 123, handle: 'kid-tank-a-dress-vintage-grey',
@@ -82,4 +82,43 @@ test('buildFacets counts each facet and orders sizes by age', () => {
   assert.deepEqual(f.sizes.map((s) => s.value), ['0-3 Months', '2-3 Years', '4-5 Years']); // age-ordered
   assert.equal(f.priceMin, 3.99);
   assert.equal(f.priceMax, 12.99);
+});
+
+const P = [
+  { title: 'Tank A Dress', rawTitle: 'Kid | Tank A Dress | Black', category: 'A Dresses', ageGroup: 'Kid',
+    colors: ['Black'], sizes: ['2-3 Years'], price: 8.99, inStock: true,
+    variants: [{ color: 'Black', size: '2-3 Years', available: true }] },
+  { title: 'Zip Hoodie', rawTitle: 'Kid | Zip Hoodie | Olive', category: 'Hoodies', ageGroup: 'Kid',
+    colors: ['Olive'], sizes: ['4-5 Years'], price: 19.99, inStock: false,
+    variants: [{ color: 'Olive', size: '4-5 Years', available: false }] },
+];
+const emptyFilters = () => ({ inStock: false, categories: new Set(), colors: new Set(), sizes: new Set(),
+  ages: new Set(), priceMin: 0, priceMax: 100, search: '' });
+
+test('filterProducts: no filters returns all', () => {
+  assert.equal(filterProducts(P, emptyFilters()).length, 2);
+});
+test('filterProducts: inStock hides sold-out products', () => {
+  const f = emptyFilters(); f.inStock = true;
+  assert.deepEqual(filterProducts(P, f).map((p) => p.title), ['Tank A Dress']);
+});
+test('filterProducts: category is OR within group', () => {
+  const f = emptyFilters(); f.categories = new Set(['Hoodies']);
+  assert.deepEqual(filterProducts(P, f).map((p) => p.title), ['Zip Hoodie']);
+});
+test('filterProducts: groups AND together', () => {
+  const f = emptyFilters(); f.categories = new Set(['Hoodies']); f.colors = new Set(['Black']);
+  assert.equal(filterProducts(P, f).length, 0);
+});
+test('filterProducts: search matches title text', () => {
+  const f = emptyFilters(); f.search = 'zip';
+  assert.deepEqual(filterProducts(P, f).map((p) => p.title), ['Zip Hoodie']);
+});
+test('filterProducts: price range bounds', () => {
+  const f = emptyFilters(); f.priceMin = 10;
+  assert.deepEqual(filterProducts(P, f).map((p) => p.title), ['Zip Hoodie']);
+});
+test('filterProducts: size+inStock requires an available matching variant', () => {
+  const f = emptyFilters(); f.inStock = true; f.sizes = new Set(['4-5 Years']);
+  assert.equal(filterProducts(P, f).length, 0); // Zip Hoodie has the size but it is sold out
 });
