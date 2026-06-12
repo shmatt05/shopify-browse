@@ -1,4 +1,5 @@
 import { normalizeProduct, buildFacets, filterProducts, sortProducts, colorToHex } from './core.mjs';
+import { mountCart, addToCart } from './cart.js';
 
 const STORE = '260-sample-sale';
 const STORE_DOMAIN = `${STORE}.myshopify.com`;
@@ -386,4 +387,5 @@ function showFatal() {
   els.status.appendChild(retry);
 }
 function boot() { loadAll().then((raw) => { if (raw && raw.length) init(raw); else showFatal(); }); }
+mountCart();
 boot();
