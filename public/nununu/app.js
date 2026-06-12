@@ -120,7 +120,7 @@ function card(p) {
   const badge = p.discountPct > 0 ? `<span class="nn-badge">-${p.discountPct}%</span>` : '';
   const compare = p.compareAt ? `<s>$${p.compareAt.toFixed(2)}</s>` : '';
   el.innerHTML = `
-    <div class="nn-img" data-img2="${esc(img2)}">
+    <div class="nn-img">
       ${badge}
       <img loading="lazy" src="${esc(img)}" alt="${esc(p.title)}">
     </div>
@@ -200,15 +200,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !backdro
 
 // ---- events ----
 els.loadMore.addEventListener('click', renderNextBatch);
-els.sort.addEventListener('change', () => { state.sort = els.sort.value; applyAndRender(); });
+els.sort.addEventListener('change', () => { state.sort = els.sort.value; syncUrl(); applyAndRender(); });
 let searchTimer;
 els.search.addEventListener('input', () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { state.filters.search = els.search.value; applyAndRender(); }, 200);
+  searchTimer = setTimeout(() => { state.filters.search = els.search.value; syncUrl(); applyAndRender(); }, 200);
 });
-
-// expose for later tasks
-window.__nn = { state, applyAndRender, openModal };
 
 // ---- filter bar ----
 const filterBar = document.getElementById('filter-bar');
