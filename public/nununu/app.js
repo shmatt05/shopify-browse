@@ -199,6 +199,8 @@ function openModal(p) {
   modal.querySelectorAll('.nn-color-opt').forEach((b) => b.addEventListener('click', () => {
     selColor = b.dataset.color;
     modal.querySelectorAll('.nn-color-opt').forEach((x) => x.classList.toggle('sel', x === b));
+    selSize = null;
+    modal.querySelectorAll('.nn-size-opt').forEach((x) => x.classList.remove('sel'));
     refreshAdd();
   }));
   modal.querySelectorAll('.nn-size-opt:not(.out)').forEach((b) => b.addEventListener('click', () => {
@@ -211,7 +213,8 @@ function openModal(p) {
     if (!v || !v.available) return;
     addToCart({ id: v.id, productTitle: p.title, color: selColor, size: selSize, price: v.price, image: p.images[0] || '' });
     addBtn.textContent = 'Added ✓';
-    setTimeout(() => { addBtn.textContent = 'Add to cart'; }, 1400);
+    addBtn.disabled = true;
+    setTimeout(() => { addBtn.disabled = false; addBtn.textContent = 'Add to cart'; }, 1400);
   });
   refreshAdd();
 
