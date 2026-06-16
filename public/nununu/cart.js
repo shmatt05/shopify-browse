@@ -1,9 +1,27 @@
 import { buildCheckoutUrl } from './core.mjs';
 
 const STORE_DOMAIN = '260-sample-sale.myshopify.com';
+const CART_KEY = 'nununu:cart:v1';
 
 const cart = new Map(); // variantId(string) -> { id, productTitle, color, size, price, image }
 let els = null;
+
+// Persist the cart to localStorage so it survives refreshes. All access is
+// guarded so private-mode / quota / corrupt data degrades silently.
+function persistCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify([...cart.values()]));
+  } catch (e) { /* localStorage unavailable or full — skip persistence */ }
+}
+
+function restoreCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      for (const it of saved) if (it && it.id != null) cart.set(String(it.id), it);
+    }
+  } catch (e) { /* missing or corrupt — start with an empty cart */ }
+}
 
 function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -50,6 +68,7 @@ function render() {
       b.addEventListener('click', () => removeFromCart(b.dataset.id)));
   }
   els.total.textContent = `$${total().toFixed(2)}`;
+  persistCart();
 }
 
 function copyLink() {
@@ -97,5 +116,6 @@ export function mountCart() {
   els.clear.addEventListener('click', clearCart);
   els.copy.addEventListener('click', copyLink);
   els.checkout.addEventListener('click', checkout);
+  restoreCart();
   render();
 }
