@@ -1,106 +1,52 @@
-# Shopify Product Browser
+# 260 Browser
 
-A lightweight, client-side web application that allows you to browse products from any Shopify store. Deployed with Firebase Hosting on the free plan.
+A fast, personal browser for [260 Sample Sale](https://260samplesale.com): what's online, what's on in person, and carts you can send to friends. It opens any other Shopify store too.
 
-## Features
+Live at https://shopify-browse.web.app
 
-- Simple, intuitive user interface
-- Fetch all products from any Shopify store
-- View products in a sortable and filterable table
-- Column-specific filtering
-- Pagination to handle large product lists
-- Expandable variants with direct checkout links
-- JSON view option for each product
-- See product details like title, vendor, type, price, and creation date
-- Open product pages directly from the app
+## What it does
 
-## Live Demo
+| Page | For |
+|---|---|
+| **Discover** `/` | Sales open now and opening soon, categories, price shelves, big markdowns |
+| **Browse** `/browse` | Everything, with filters for brand, size, color, price and more. Large, grid and list views |
+| **New in** `/new` | Arrivals by day and brand |
+| **Events** `/events` | In-person sales by city: calendar, hours, addresses |
+| **Saved** `/saved` | Hearted items, kept on this device |
+| **Other stores** `/store/some-store.myshopify.com` | Any Shopify store, loaded on demand |
+| **Shared cart** `/cart/<store>?items=<variant>:<qty>` | A cart somebody sent you, with live prices and stock |
 
-Visit the live application at: https://shopify-browse.firebaseapp.com
+Filters live in the URL, so any view can be bookmarked or shared.
 
-## How It Works
+## How it works
 
-This application makes direct requests to the Shopify product API using JSONP (JSON with Padding), a technique that allows cross-origin requests without CORS restrictions. All product data is fetched and processed client-side, eliminating the need for backend servers.
+- **Products** are fetched by the browser from the store's public `products.json`, 250 at a time and 3 pages at once. There is no cap on how many. If the store refuses, loading stops and the list is marked incomplete. 260's catalog is kept in IndexedDB and refreshed when it is over 5 minutes old.
+- **Events** can't be read by a browser, so a [GitHub Action](.github/workflows/events.yml) reads 260's public events pages hourly and publishes `events.json` to the `data` branch.
+- **Nothing is hardcoded to a brand.** `src/lib/taxonomy.ts` sorts types, colors and sizes by rules.
 
-## Performance Optimizations
+There is no server, no account and no secret.
 
-The application includes several performance optimizations:
-- Cached DOM references
-- Efficient event delegation
-- DocumentFragment for DOM operations
-- Memoized formatting functions
-- Optimized CSS loading with preconnect
-- Minimal dependencies
+## Working on it
 
-## Firebase Deployment Instructions (Free Plan)
-
-### Prerequisites
-
-1. Install Firebase CLI globally:
 ```bash
-npm install -g firebase-tools
+npm install
+npm run dev        # local server
+npm test           # unit tests
+npm run build      # type check and build to dist/
+npm run events -- events.json   # run the events job locally
 ```
 
-2. Log in to Firebase:
-```bash
-firebase login
-```
+Deploy:
 
-### Deployment Steps
-
-1. Deploy to Firebase Hosting:
 ```bash
+npm test && npm run build
+firebase hosting:channel:deploy preview   # check it first
 firebase deploy --only hosting
 ```
 
-That's it! Your application will be deployed and accessible online.
+`src/lib` holds the logic, free of React and covered by tests. `src/app` holds state, `src/components` and `src/pages` the interface, `scripts/events` the scheduled job.
 
-### Local Development
+## If something breaks
 
-To test the application locally before deployment:
-
-1. First, install dependencies:
-```bash
-npm install
-```
-
-2. Then start the development server:
-```bash
-npm run dev
-```
-
-This will start a local server at http://localhost:3000 hosting your application.
-
-## Project Structure
-
-- `/public` - Contains all the frontend code (HTML, CSS, JavaScript)
-
-## Using the Application
-
-1. Enter the name of a Shopify store (the part before `.myshopify.com`) in the input field
-2. Click "Fetch Products" to retrieve all products from the store
-3. Use the column filters to search for specific products
-4. Click on table headers to sort by that column
-5. Use the dropdown to sort by different criteria
-6. Click the "Show Variants" button to see all variants of a product
-7. Click the various action buttons to:
-   - View the product on the Shopify store
-   - View the product's JSON data
-   - Add a specific variant to cart
-
-## Notes
-
-- The application uses JSONP to make direct requests to the Shopify API without CORS restrictions
-- Works with any public Shopify store without additional setup
-- The app will fetch ALL products from any store, with virtually no limits
-- No proxy servers or server-side code required
-
-This application uses the public Shopify API to fetch products. It has the following limitations:
-
-- Only publicly accessible products will be retrieved
-- Some stores may have API rate limits or restrictions
-- The app will only fetch a maximum of 250 products per page (Shopify API limit), though it will paginate through all available products
-
-## License
-
-MIT
+- **Events look old:** open the Actions tab. If "Refresh 260 events" fails, 260 probably changed its page, and `scripts/events/parse.ts` needs updating. GitHub also pauses scheduled jobs after 60 days without activity; re-enable it there.
+- **"The store is refusing requests":** Shopify limits bursts. Wait a while.

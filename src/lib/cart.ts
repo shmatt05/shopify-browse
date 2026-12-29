@@ -63,6 +63,16 @@ export const cartTotal = (lines: CartLine[]) => lines.reduce((n, l) => n + l.qty
 const pairs = (lines: { variantId: number; qty: number }[]) => lines.map((l) => `${l.variantId}:${l.qty}`).join(',');
 /** The store's own link that opens a prefilled cart. */
 export const checkoutUrl = (domain: string, lines: { variantId: number; qty: number }[]) => `https://${domain}/cart/${pairs(lines)}`;
+export interface CheckedLine { line: CartLine; soldOut: boolean; oldPrice: number | null }
+/** Brings saved cart lines up to date with the store. Without a full catalog, lines stay as they were. */
+export function checkLines(lines: CartLine[], catalog: { complete: boolean; items: Colorway[] } | null): CheckedLine[] {
+  if (!catalog) return lines.map((line) => ({ line, soldOut: false, oldPrice: null }));
+  return resolveSharedCart(lines, catalog.items).map((r, i) => {
+    const old = lines[i]!;
+    if (r.status === 'missing') return { line: old, soldOut: catalog.complete, oldPrice: null };
+    return { line: r.line, soldOut: r.status === 'sold-out', oldPrice: r.line.price !== old.price ? old.price : null };
+  });
+}
 /** A link that opens this cart in the app. */
 export const shareUrl = (origin: string, domain: string, lines: { variantId: number; qty: number }[]) => `${origin}/cart/${domain}?items=${pairs(lines)}`;
 

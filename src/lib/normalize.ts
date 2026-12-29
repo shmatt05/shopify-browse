@@ -41,8 +41,8 @@ function toColorways(raw: RawProduct): Colorway[] {
     ?? departmentIn(type) ?? null;
   const category = categoryOf(type, title.name);
   const options = raw.options ?? [];
-  const colorAt = options.findIndex((o) => COLOR_OPTION.test(o.name.trim()));
-  const sizeAt = options.findIndex((o) => SIZE_OPTION.test(o.name));
+  const colorAt = options.findIndex((o) => COLOR_OPTION.test((o.name ?? '').trim()));
+  const sizeAt = options.findIndex((o) => SIZE_OPTION.test(o.name ?? ''));
   const images = (raw.images ?? []).filter((i) => i.src);
 
   const byColor = new Map<string, RawVariant[]>();

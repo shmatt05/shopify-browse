@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cartCount, cartReducer, cartTotal, checkoutUrl, parseSharedCart, resolveSharedCart, shareUrl, type CartLine, type Carts } from './cart';
+import { cartCount, cartReducer, cartTotal, checkLines, checkoutUrl, parseSharedCart, resolveSharedCart, shareUrl, type CartLine, type Carts } from './cart';
 import { isCarts, readJson, writeJson } from './storage';
 import type { Colorway } from './types';
 
@@ -36,6 +36,21 @@ describe('shared carts', () => {
       { id: 1, label: 'S', size: null, available: true, price: 5, compareAt: null }, { id: 2, label: 'M', size: null, available: false, price: 5, compareAt: null },
     ] }] as unknown as Colorway[];
     expect(resolveSharedCart([{ variantId: 1, qty: 1 }, { variantId: 2, qty: 1 }, { variantId: 3, qty: 1 }], items).map((r) => r.status)).toEqual(['available', 'sold-out', 'missing']);
+  });
+});
+
+describe('checkLines', () => {
+  const items = (price: number, available: boolean) => [{ id: '1', name: 'Dress', brand: 'B', color: 'Red', images: [], handle: 'd', variants: [{ id: 1, label: 'S', size: null, available, price, compareAt: null }] }] as unknown as Colorway[];
+  it('uses today’s price and remembers the old one', () => {
+    expect(checkLines([line(1, 2)], { complete: true, items: items(7, true) })[0]).toMatchObject({ line: { price: 7, qty: 2 }, soldOut: false, oldPrice: 10 });
+  });
+  it('flags sold-out and delisted items', () => {
+    expect(checkLines([line(1)], { complete: true, items: items(10, false) })[0]).toMatchObject({ soldOut: true, oldPrice: null });
+    expect(checkLines([line(9)], { complete: true, items: [] })[0]!.soldOut).toBe(true);
+  });
+  it('does not call an item sold out when the list is incomplete or not loaded', () => {
+    expect(checkLines([line(9)], { complete: false, items: [] })[0]!.soldOut).toBe(false);
+    expect(checkLines([line(9)], null)[0]!.soldOut).toBe(false);
   });
 });
 

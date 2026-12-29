@@ -7,7 +7,7 @@ describe('parseStoreAddress', () => {
   it.each([
     ['some-store', 'some-store.myshopify.com'], [' Some-Store.myshopify.com ', 'some-store.myshopify.com'],
     ['https://some-store.myshopify.com/products.json?limit=1', 'some-store.myshopify.com'], ['https://kith.com/collections/x', 'kith.com'],
-    ['www.nununuworld.com', 'www.nununuworld.com'], ['https://admin.shopify.com/store/abc-1/products', 'abc-1.myshopify.com'],
+    ['www.nununuworld.com', 'www.nununuworld.com'], ['https://260samplesale.com/collections/montce', '260-sample-sale.myshopify.com'], ['https://admin.shopify.com/store/abc-1/products', 'abc-1.myshopify.com'],
   ])('%s', (input, want) => expect(parseStoreAddress(input)).toBe(want));
   it.each(['', 'javascript:alert(1)', 'localhost', 'http://localhost:3000', '127.0.0.1', 'http://10.0.0.1/', 'user@evil.com', 'two words', 'ftp://a.com', '[::1]', 'a..com'])(
     'rejects "%s"', (input) => expect(parseStoreAddress(input)).toBeNull());

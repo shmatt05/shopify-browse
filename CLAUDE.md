@@ -1,21 +1,27 @@
-# Shopify Browser - Development Guide
+# 260 Browser - Development Guide
 
 ## Commands
-- **Start development server**: `npm run dev` (serves frontend files locally)
-- **Firebase commands**:
-  - Local emulation: `firebase serve` or `firebase emulators:start --only functions`
-  - Deploy: `firebase deploy`
-  - View logs: `firebase functions:log`
-- **Functions development**: `cd functions && npm run serve`
+- **Dev server**: `npm run dev`
+- **Tests**: `npm test`
+- **Type check and build**: `npm run build` (outputs `dist/`)
+- **Events job**: `npm run events -- events.json`
+- **Deploy**: `firebase hosting:channel:deploy preview`, check it, then `firebase deploy --only hosting`
 
-## Code Style Guidelines
-- **Formatting**: 2-space indentation, semicolons required
-- **Naming**: camelCase for variables/functions, PascalCase for classes
-- **Error Handling**: Use try/catch blocks with specific error messages
-- **Logging**: Use console.log/error with descriptive prefixes for context
-- **Imports**: Group imports by type (core modules, then external packages, then local)
-- **Async/Await**: Prefer over Promise chains for readability
-- **Comments**: Use JSDoc style for function documentation
-- **DOM Manipulation**: Cache DOM references, use event delegation where appropriate
-- **Performance**: Avoid excessive DOM operations, implement pagination for large datasets
-- **Accessibility**: Ensure UI elements have proper ARIA attributes and keyboard support
+## Architecture
+- Static Vite + React + TypeScript app on Firebase Hosting (free plan, no functions).
+- `src/lib`: pure logic with tests. Put new rules here, not in components.
+- `src/app`: catalog loading, schedule, and everything kept on the device.
+- `scripts/events`: hourly GitHub Action that publishes `events.json` to the `data` branch.
+
+## Rules
+- Be gentle with stores: 3 pages at once, stop on refusal, never work around a bot check. Develop against saved data.
+- The 260 catalog changes constantly. Never hardcode brands, types, colors or sizes.
+- Store text is untrusted. Render it as text, never as HTML.
+- Incomplete or old data must say so on screen.
+- `analysis/` holds third-party keys. Never commit it; this repo is public.
+
+## Code Style
+- 2-space indentation, semicolons, camelCase; PascalCase for components and classes
+- `async/await` over promise chains; log with a `[prefix]`
+- JSDoc on exported functions
+- ARIA labels, keyboard support and visible focus on every control
