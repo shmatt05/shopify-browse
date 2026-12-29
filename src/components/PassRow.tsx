@@ -2,6 +2,7 @@ import { ago, day } from '../app/format';
 import { MARKETS } from '../lib/events';
 import { passUrl, type OpenPass, type PassWindow } from '../lib/passes';
 import { Icon } from './Icon';
+import { PassImage } from './PassImage';
 
 const dates = (w: PassWindow) => (!w.start || !w.end ? 'See dates on 260' : w.start === w.end ? day(w.start) : `${day(w.start)} to ${day(w.end)}`);
 
@@ -18,6 +19,7 @@ export function PassRow({ item, isNew = false, marked = false, compact = false }
   const place = city && !city.toLowerCase().startsWith(pass.place.toLowerCase().slice(0, 5)) && market === 'ny' ? `${city}, ${pass.place}` : city ?? pass.place;
   return (
     <article className={marked ? 'pass marked' : 'pass'} id={compact ? undefined : `pass-${pass.id}`}>
+      <PassImage src={item.image} name={pass.name} />
       <div>
         <h3>{pass.name}</h3>
         <p>{place}</p>

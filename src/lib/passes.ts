@@ -22,7 +22,7 @@ export function readPass(raw: RawProduct): Pass {
     const kind: PassKind = /\bvip\b/i.test(label) ? 'VIP' : /early/i.test(`${label} ${title}`) ? 'Early access' : 'Line pass';
     return { variantId: v.id, kind, start: dates[0] ?? null, end: dates[1] ?? dates[0] ?? null, time: tidyTime(v.option2 ?? ''), available: v.available === true };
   });
-  return { id: raw.id, name: name || title, place: cut > 0 ? title.slice(cut + 2) : '', handle: raw.handle, members, slots, addedAt: raw.created_at ?? raw.published_at ?? '' };
+  return { id: raw.id, name: name || title, place: cut > 0 ? title.slice(cut + 2) : '', handle: raw.handle, image: raw.images?.find((i) => i.src)?.src ?? null, members, slots, addedAt: raw.created_at ?? raw.published_at ?? '' };
 }
 
 const PLACES: [RegExp, Market, string | null][] = [
@@ -55,6 +55,8 @@ export interface OpenPass {
   /** The sales this pass gets you into, when they are on the schedule. */
   sales: Sale[];
   address: string | null;
+  /** The pass's own picture, or its sale's when it has none. */
+  image: string | null;
   /** The pass is out before the sale is on 260's schedule. */
   unannounced: boolean;
   /** Bookable windows that aren't over, soonest first. */
@@ -84,7 +86,8 @@ export function openPasses(passes: Pass[], sales: Sale[], now: Date): OpenPass[]
     const matched = here.filter((s) => overlaps(s) && sameSale(pass, s));
     const address = [...matched, ...here].find((s) => s.address)?.address ?? null;
     const unannounced = inPerson.length > 0 && !here.some(overlaps);
-    return [{ pass, market, sales: matched, address, unannounced, windows: sorted, open: sorted.reduce((n, w) => n + w.open, 0) }];
+    const image = pass.image ?? matched.find((s) => s.image)?.image ?? null;
+    return [{ pass, market, sales: matched, address, image, unannounced, windows: sorted, open: sorted.reduce((n, w) => n + w.open, 0) }];
   });
   return list.sort((a, b) => Number(b.open > 0) - Number(a.open > 0) || a.windows[0]!.start!.localeCompare(b.windows[0]!.start!) || brandKey(a.pass.name).localeCompare(brandKey(b.pass.name)));
 }

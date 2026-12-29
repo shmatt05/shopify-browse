@@ -59,6 +59,13 @@ describe('openPasses', () => {
     expect(openPasses([p], [{ ...chicago, end: '2027-01-14' }], NOW)[0]!.unannounced).toBe(false);
     expect(openPasses([p], [], NOW)[0]!.unannounced).toBe(false); // no schedule loaded, so no claim
   });
+  it('shows its own picture, then its sale\'s, and never another sale\'s', () => {
+    const own = readPass({ ...raw('Todd Snyder Line Pass, Flagship', '2026-12-23', [['Line Pass: January 13th', '1:00PM - 2:00PM']]), images: [{ src: 'own.jpg' }] });
+    const picture = (p: typeof own, s: Partial<Sale>) => openPasses([p], [sale({ image: 'sale.jpg', ...s })], NOW)[0]!.image;
+    expect(picture(own, {})).toBe('own.jpg');
+    expect(picture(todd(), {})).toBe('sale.jpg');
+    expect(picture(todd(), { brand: 'Hugo Boss' })).toBeNull();
+  });
   it('puts the latest find first', () => {
     const later = readPass(raw('Zed Line Pass, Miami', '2026-12-28', [['Line Pass: January 20th', '1:00PM - 2:00PM']]));
     expect(sortPasses(openPasses([todd(), later], [], NOW), 'added').map((g) => g.pass.name)).toEqual(['Zed', 'Todd Snyder']);

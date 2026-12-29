@@ -90,6 +90,7 @@ export interface Pass {
   name: string;
   place: string;
   handle: string;
+  image: string | null;
   /** Inner Circle passes, which members get with points. */
   members: boolean;
   slots: PassSlot[];
