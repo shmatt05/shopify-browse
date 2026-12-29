@@ -1061,19 +1061,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     const imageContainer = document.createElement('div');
                     imageContainer.className = 'product-image-zoom-container';
 
-                    // Create thumbnail image
+                    const allSrcs = product.images.map(i => i.src).filter(Boolean);
+
                     const thumbnailImg = document.createElement('img');
                     thumbnailImg.className = 'product-image-thumbnail';
-                    thumbnailImg.src = product.images[0].src;
+                    thumbnailImg.src = allSrcs[0];
                     thumbnailImg.alt = product.title || 'Product image';
+                    thumbnailImg.title = 'Click to view ' + allSrcs.length + ' photo' + (allSrcs.length > 1 ? 's' : '');
+                    thumbnailImg.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openImageLightbox(allSrcs, 0, product.title || '');
+                    });
                     imageContainer.appendChild(thumbnailImg);
 
-                    // Create zoom image
                     const zoomImg = document.createElement('img');
                     zoomImg.className = 'product-image-zoom';
-                    zoomImg.src = product.images[0].src;
+                    zoomImg.src = allSrcs[0];
                     zoomImg.alt = product.title || 'Product image';
                     imageContainer.appendChild(zoomImg);
+
+                    if (allSrcs.length > 1) {
+                        const badge = document.createElement('span');
+                        badge.className = 'product-image-count-badge';
+                        badge.innerHTML = '<i class="fas fa-images"></i>' + allSrcs.length;
+                        badge.title = allSrcs.length + ' photos';
+                        imageContainer.appendChild(badge);
+                    }
 
                     imageCell.appendChild(imageContainer);
                 } else {
@@ -1907,5 +1920,86 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = URL.createObjectURL(blob);
         window.open(url, '_blank');
     }
+
+    // ========== Image Lightbox ==========
+    const lightboxEl = document.createElement('div');
+    lightboxEl.className = 'image-lightbox';
+    lightboxEl.innerHTML = `
+        <div class="image-lightbox-stage">
+            <button type="button" class="image-lightbox-arrow prev" aria-label="Previous image">&#10094;</button>
+            <img class="image-lightbox-img" alt="">
+            <button type="button" class="image-lightbox-arrow next" aria-label="Next image">&#10095;</button>
+            <button type="button" class="image-lightbox-close" aria-label="Close">&times;</button>
+            <div class="image-lightbox-counter"></div>
+            <div class="image-lightbox-thumbs"></div>
+        </div>`;
+    document.body.appendChild(lightboxEl);
+
+    const lbImg = lightboxEl.querySelector('.image-lightbox-img');
+    const lbPrev = lightboxEl.querySelector('.image-lightbox-arrow.prev');
+    const lbNext = lightboxEl.querySelector('.image-lightbox-arrow.next');
+    const lbClose = lightboxEl.querySelector('.image-lightbox-close');
+    const lbCounter = lightboxEl.querySelector('.image-lightbox-counter');
+    const lbThumbs = lightboxEl.querySelector('.image-lightbox-thumbs');
+
+    let lbList = [];
+    let lbIndex = 0;
+
+    function lbRender() {
+        if (lbList.length === 0) return;
+        lbImg.src = lbList[lbIndex];
+        lbCounter.textContent = (lbIndex + 1) + ' / ' + lbList.length;
+        const single = lbList.length <= 1;
+        lbPrev.style.display = single ? 'none' : '';
+        lbNext.style.display = single ? 'none' : '';
+        lbThumbs.style.display = single ? 'none' : 'flex';
+        if (!single) {
+            lbThumbs.innerHTML = lbList.map((src, i) =>
+                `<img class="image-lightbox-thumb${i === lbIndex ? ' active' : ''}" src="${src}" data-i="${i}" alt="">`
+            ).join('');
+            lbThumbs.querySelectorAll('.image-lightbox-thumb').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    lbIndex = parseInt(el.dataset.i, 10);
+                    lbRender();
+                });
+            });
+        }
+    }
+
+    function lbStep(delta) {
+        if (lbList.length === 0) return;
+        lbIndex = (lbIndex + delta + lbList.length) % lbList.length;
+        lbRender();
+    }
+
+    function closeImageLightbox() {
+        lightboxEl.classList.remove('open');
+        lbImg.src = '';
+        document.body.style.overflow = '';
+    }
+
+    window.openImageLightbox = function(srcs, startIndex, title) {
+        if (!srcs || srcs.length === 0) return;
+        lbList = srcs.slice();
+        lbIndex = Math.max(0, Math.min(startIndex || 0, lbList.length - 1));
+        lbImg.alt = title || '';
+        lbRender();
+        lightboxEl.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    lbPrev.addEventListener('click', (e) => { e.stopPropagation(); lbStep(-1); });
+    lbNext.addEventListener('click', (e) => { e.stopPropagation(); lbStep(1); });
+    lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeImageLightbox(); });
+    lightboxEl.addEventListener('click', (e) => {
+        if (e.target === lightboxEl) closeImageLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!lightboxEl.classList.contains('open')) return;
+        if (e.key === 'Escape') closeImageLightbox();
+        else if (e.key === 'ArrowLeft') lbStep(-1);
+        else if (e.key === 'ArrowRight') lbStep(1);
+    });
 
 });

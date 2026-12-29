@@ -750,20 +750,179 @@ input:focus, select:focus {
 .product-image-zoom {
     position: fixed;
     top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    right: 5vw;
+    left: auto;
+    transform: translateY(-50%);
     z-index: 1000;
     display: none;
-    max-width: 80vw;
-    max-height: 80vh;
+    width: auto;
+    height: auto;
+    max-width: 520px;
+    max-height: 82vh;
     border: 2px solid var(--border-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
     background-color: white;
     pointer-events: none;
+    object-fit: contain;
 }
 
 .product-image-cell:hover .product-image-zoom {
     display: block;
+}
+
+@media (max-width: 1100px) {
+    .product-image-zoom { max-width: 380px; max-height: 70vh; right: 16px; }
+}
+@media (max-width: 768px) {
+    .product-image-zoom { max-width: 240px; max-height: 55vh; right: 8px; }
+}
+
+/* Image count badge on thumbnail */
+.product-image-count-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 10px;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    letter-spacing: 0.02em;
+}
+.product-image-count-badge i {
+    font-size: 0.62rem;
+}
+
+/* Image lightbox modal */
+.image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+.image-lightbox.open { display: flex; }
+
+.image-lightbox-stage {
+    position: relative;
+    width: min(92vw, 1000px);
+    height: min(88vh, 1200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-lightbox-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    background: #111;
+    user-select: none;
+}
+
+.image-lightbox-close {
+    position: absolute;
+    top: -42px;
+    right: -4px;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 10px;
+    opacity: 0.85;
+}
+.image-lightbox-close:hover { opacity: 1; }
+
+.image-lightbox-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    user-select: none;
+}
+.image-lightbox-arrow:hover {
+    background: rgba(0, 0, 0, 0.85);
+    border-color: #fff;
+}
+.image-lightbox-arrow.prev { left: -68px; }
+.image-lightbox-arrow.next { right: -68px; }
+
+.image-lightbox-counter {
+    position: absolute;
+    bottom: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ddd;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+.image-lightbox-thumbs {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    max-width: 90vw;
+    overflow-x: auto;
+    padding: 4px;
+}
+
+.image-lightbox-thumb {
+    width: 48px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.55;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+.image-lightbox-thumb:hover { opacity: 0.9; }
+.image-lightbox-thumb.active {
+    border-color: var(--primary-color, #5c6ac4);
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .image-lightbox { padding: 16px; }
+    .image-lightbox-arrow.prev { left: 4px; }
+    .image-lightbox-arrow.next { right: 4px; }
+    .image-lightbox-arrow {
+        width: 42px;
+        height: 42px;
+        background: rgba(0, 0, 0, 0.7);
+    }
+    .image-lightbox-close { top: -36px; right: 0; }
+    .image-lightbox-thumbs { bottom: -80px; }
+    .image-lightbox-thumb { width: 40px; height: 50px; }
 }
 
 /* Mobile adjustments for image column */
