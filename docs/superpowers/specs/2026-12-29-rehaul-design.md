@@ -61,7 +61,7 @@ download on every visit.
   2.3 s with 6 parallel requests.
 - 260's events pages send no such header, so a browser on our site cannot read
   them. This is why a job is needed.
-- The events listing has 16 in-person sales, each card carrying `data-url`,
+- The events listing has 17 in-person sales, each card carrying `data-url`,
   `data-status`, `data-market`, a title and an image. The Hugo Boss sale page has an
   `<event-calendar>` element with ISO start and end dates, address and hours.
 - Custom domains worked for Kith, Allbirds, nununu, Alo Yoga and Steve Madden.
@@ -165,7 +165,7 @@ The user asked for the most care here. What the catalog looks like, and the answ
   Hosting. Filtering, sorting, parsing and cart logic are plain functions, separate
   from the UI. The tested logic on the `nununu-browser` branch is the starting point.
 - **Catalog:** fetched by the browser and cached in IndexedDB. A return visit shows
-  the cached copy at once, labelled with its age, and refreshes it if it is over 15
+  the cached copy at once, labelled with its age, and refreshes it if it is over 5
   minutes old. An open tab does the same when refocused. Refresh is always available.
 - **Pull limits:** no cap of ours on product count; loading runs until the store has
   no more. Speed is limited instead: 3 pages at a time, 250 products each. A network
@@ -173,8 +173,9 @@ The user asked for the most care here. What the catalog looks like, and the answ
   labels it incomplete, and offers to try again later.
 - **Events job:** a GitHub Action runs hourly. It reads 260's in-person and online
   listings. Sale pages are read one at a time, only when new or once a day. It
-  validates the result, and writes `events.json` to a separate `data` branch only when
-  something changed or once a day. The app reads it from `raw.githubusercontent.com`. No keys or secrets are needed.
+  validates the result and replaces the single file on a separate `data` branch, so
+  the "checked" time is always real and history doesn't pile up. The app reads it from
+  `raw.githubusercontent.com`. No secrets are needed.
 - **Job failure:** if a fetch fails or the listing parses to zero sales, the last
   good file stays and the run is marked failed.
 - **Status and time:** "on now" is worked out in the browser from the dates, in the

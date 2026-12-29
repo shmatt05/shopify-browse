@@ -1,13 +1,31 @@
 {
   "name": "shopify-browser",
-  "version": "1.0.0",
-  "description": "A web application to browse Shopify store products",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A fast browser for 260 Sample Sale and any other Shopify store",
   "scripts": {
-    "start": "serve public",
-    "dev": "serve public",
-    "test": "node --test test/*.mjs"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "events": "tsx scripts/events/run.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "serve": "^14.2.1"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "node-html-parser": "^9.0.25",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
