@@ -1351,3 +1351,5 @@ input:focus, select:focus {
         font-size: 0.7rem;
     }
 }
+.nununu-link{display:inline-block;margin-left:14px;font-size:13px;font-weight:500;color:#c0392b;text-decoration:none;border:1px solid #c0392b;border-radius:16px;padding:4px 12px;vertical-align:middle}
+.nununu-link:hover{background:#c0392b;color:#fff}

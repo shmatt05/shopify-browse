@@ -4,7 +4,8 @@
   "description": "A web application to browse Shopify store products",
   "scripts": {
     "start": "serve public",
-    "dev": "serve public"
+    "dev": "serve public",
+    "test": "node --test test/*.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.1"
