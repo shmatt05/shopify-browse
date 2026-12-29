@@ -1,7 +1,7 @@
 import type { Catalog } from './types';
 
 /** Bump when the saved shape changes, so old copies are ignored. */
-const DB = 'shopify-browser-v1';
+const DB = 'shopify-browser-v2';
 const STORE = 'catalogs';
 
 function open(): Promise<IDBDatabase> {

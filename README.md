@@ -11,6 +11,7 @@ Live at https://shopify-browse.web.app
 | **Discover** `/` | Sales open now and opening soon, categories, price shelves, big markdowns |
 | **Browse** `/browse` | Everything, with filters for brand, size, color, price and more. Large, grid and list views |
 | **New in** `/new` | Arrivals by day and brand |
+| **Passes** `/passes` | Every pass you can still get: where, which days, open time slots, newest first |
 | **Events** `/events` | In-person sales by city: calendar, hours, addresses |
 | **Saved** `/saved` | Hearted items, kept on this device |
 | **Other stores** `/store/some-store.myshopify.com` | Any Shopify store, loaded on demand |

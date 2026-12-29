@@ -73,13 +73,26 @@ export interface Style {
   colorways: Colorway[];
 }
 
-/** An in-store pass that 260 sells as a product. */
+export type PassKind = 'VIP' | 'Early access' | 'Line pass';
+/** One bookable hour, valid on any day from start to end. */
+export interface PassSlot {
+  variantId: number;
+  kind: PassKind;
+  start: string | null;
+  end: string | null;
+  time: string;
+  available: boolean;
+}
+/** A pass to get into an in-person sale, which 260 lists as a product. */
 export interface Pass {
   id: number;
-  title: string;
+  /** Who the sale is for, without "[IC]", the pass type or the place. */
+  name: string;
+  place: string;
   handle: string;
-  price: number;
-  available: boolean;
+  /** Inner Circle passes, which members get with points. */
+  members: boolean;
+  slots: PassSlot[];
   addedAt: string;
 }
 

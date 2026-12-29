@@ -2,9 +2,10 @@ import { useEffect, useMemo } from 'react';
 import { useCatalog } from '../app/catalogs';
 import { loadSchedule, useSchedule } from '../app/schedule';
 import { useApp } from '../app/state';
-import { ago, day, money } from '../app/format';
+import { ago } from '../app/format';
 import { SaleRow } from '../components/SaleRow';
-import { MARKETS, brandKey, daysBetween, groupSales, localDate, saleStatus, type Market, type Sale } from '../lib/events';
+import { MARKETS, brandKey, daysBetween, groupSales, localDate, saleStatus, type Sale } from '../lib/events';
+import { openPasses } from '../lib/passes';
 import { STORE_260 } from '../lib/normalize';
 
 const SPAN = 24;
@@ -50,14 +51,11 @@ export function Events() {
   const online = groupSales(sales.filter((s) => s.kind === 'online'), now);
   const brands = useMemo(() => new Map((catalog?.items ?? []).filter((c) => c.inStock).map((c) => [brandKey(c.brand), c.brand])), [catalog]);
   const shopFor = (s: Sale) => brands.get(brandKey(s.brand)) ?? null;
-  const passes = useMemo(() => {
-    const since = Date.now() - 3 * 86400000;
-    const cityWords: Record<Market, RegExp> = { ny: /NoMad|Flagship|Broadway|Lafayette|NY\b|New York/i, la: /\bLA\b|Los Angeles|Beverly/i, mia: /Miami/i, chi: /Chicago/i, dal: /Dallas/i, dc: /\bDC\b|D\.C|Washington/i };
-    return (catalog?.passes ?? []).filter((p) => Date.parse(p.addedAt) >= since && (prefs.city === 'all' || cityWords[prefs.city as Market]?.test(p.title))).sort((a, b) => b.addedAt.localeCompare(a.addedAt));
-  }, [catalog, prefs.city]);
+  const passes = useMemo(() => openPasses(catalog?.passes ?? [], schedule?.sales ?? [], new Date()), [catalog, schedule]);
+  const passFor = (s: Sale) => passes.find((p) => p.open > 0 && p.sales.some((x) => x.id === s.id)) ?? null;
   const age = schedule ? Date.now() - Date.parse(schedule.updatedAt) : 0;
   const list = (title: string, group: Sale[], none?: string) => (group.length || none) ? (
-    <section><h2>{title}</h2>{group.length ? <div className="sale-rows full">{group.map((s) => <SaleRow key={s.id} sale={s} shopBrand={shopFor(s)} />)}</div> : <p className="quiet">{none}</p>}</section>
+    <section><h2>{title}</h2>{group.length ? <div className="sale-rows full">{group.map((s) => <SaleRow key={s.id} sale={s} shopBrand={shopFor(s)} pass={passFor(s)} />)}</div> : <p className="quiet">{none}</p>}</section>
   ) : null;
 
   return (
@@ -79,14 +77,6 @@ export function Events() {
         <Timeline sales={[...inPerson.live, ...inPerson.upcoming]} now={now} />
         {list('On now', inPerson.live, 'Nothing on in this city right now.')}
         {list('Coming up', inPerson.upcoming, 'Nothing announced yet. New sales are usually added weekly.')}
-        {passes.length > 0 && (
-          <section>
-            <h2>Passes added in the last 3 days</h2>
-            <ul className="passes">{passes.map((p) => (
-              <li key={p.id}><a href={`https://${STORE_260}/products/${p.handle}`} target="_blank" rel="noopener noreferrer">{p.title}</a><span>{p.available ? (p.price ? money(p.price) : 'Free') : 'Sold out'}</span><small>Added {day(p.addedAt.slice(0, 10))}</small></li>
-            ))}</ul>
-          </section>
-        )}
         {list('Online, open now', online.live)}
         {list('Online, opening soon', online.upcoming)}
       </>}

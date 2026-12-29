@@ -1,3 +1,4 @@
+import { readPass } from './passes';
 import { categoryOf, colorFamilies, departmentIn, parseSize } from './taxonomy';
 import type { Colorway, Department, Pass, RawProduct, RawVariant, Style, Variant } from './types';
 
@@ -96,12 +97,7 @@ export function normalizeProducts(raws: RawProduct[], domain: string): { items: 
     if (domain === STORE_260) {
       const type = raw.product_type ?? '';
       if (/^event$/i.test(type)) {
-        const variants = raw.variants ?? [];
-        passes.push({
-          id: raw.id, title: raw.title, handle: raw.handle, addedAt: raw.created_at ?? raw.published_at ?? '',
-          price: variants.length ? Math.min(...variants.map((v) => money(v.price))) : 0,
-          available: variants.some((v) => v.available),
-        });
+        passes.push(readPass(raw));
         continue;
       }
       // Price tags for in-store stock have no photo; shipping insurance isn't a product.

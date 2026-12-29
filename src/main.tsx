@@ -10,6 +10,7 @@ import { Discover } from './pages/Discover';
 import { Events } from './pages/Events';
 import { New } from './pages/New';
 import { NotFound } from './pages/NotFound';
+import { Passes } from './pages/Passes';
 import { Saved } from './pages/Saved';
 import { SharedCart } from './pages/SharedCart';
 import { Store, Stores } from './pages/Stores';
@@ -20,6 +21,7 @@ const router = createBrowserRouter([{
     { path: '/', element: <Discover /> },
     { path: '/browse', element: <Browse /> },
     { path: '/new', element: <New /> },
+    { path: '/passes', element: <Passes /> },
     { path: '/events', element: <Events /> },
     { path: '/saved', element: <Saved /> },
     { path: '/store', element: <Stores /> },

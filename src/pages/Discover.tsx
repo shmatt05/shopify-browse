@@ -7,12 +7,14 @@ import { day, money, plural, sized } from '../app/format';
 import { SaleRow } from '../components/SaleRow';
 import { Icon } from '../components/Icon';
 import { MySizes } from '../components/MySizes';
+import { PassRow } from '../components/PassRow';
 import { QuickView } from '../components/QuickView';
 import { useItemParam } from '../components/Results';
 import { Shelf } from '../components/Shelf';
 import { Freshness, Trouble, Waiting } from '../components/Status';
 import { MARKETS, groupSales } from '../lib/events';
 import { EMPTY_FILTERS, browse, filtersToParams, type Filters } from '../lib/filters';
+import { openPasses, sortPasses } from '../lib/passes';
 import { STORE_260 } from '../lib/normalize';
 import { summarizeBrands, summarizeCategories, type BrandSummary } from '../lib/summary';
 import type { Department } from '../lib/types';
@@ -57,6 +59,7 @@ export function Discover() {
     const pick = (f: Partial<Filters>) => browse(items, { ...EMPTY_FILTERS, status: 'open', ...f }, { mySizes: prefs.mySizes, isUpcoming }).slice(0, 14);
     return { mine: prefs.mySizes.length ? pick({ mySizes: true }) : [], deals: pick({ minDiscount: 70 }), cheap: pick({ max: 25 }), fresh: pick({ sort: 'newest' }) };
   }, [items, prefs.mySizes, isUpcoming]);
+  const latestPasses = useMemo(() => sortPasses(openPasses(state.catalog?.passes ?? [], schedule?.sales ?? [], new Date()).filter((p) => p.open > 0 && (prefs.city === 'all' || p.market === prefs.city)), 'added').slice(0, 4), [state.catalog, schedule, prefs.city]);
   const inPerson = useMemo(() => {
     const here = (schedule?.sales ?? []).filter((s) => s.kind === 'in-person' && (prefs.city === 'all' || s.market === prefs.city));
     const { live, upcoming } = groupSales(here, new Date());
@@ -78,6 +81,12 @@ export function Discover() {
           <header className="section-head"><h2>Online sales open now</h2><Link to={to({ status: 'open' })}>Browse all of them</Link></header>
           <div className="sale-tiles">{open.map((b, i) => <SaleTile key={b.brand} brand={b} lead={i === 0} />)}</div>
         </section>
+        {latestPasses.length > 0 && (
+          <section>
+            <header className="section-head"><h2>Latest passes</h2><Link to="/passes">All passes</Link></header>
+            <div className="pass-list short">{latestPasses.map((p) => <PassRow key={p.pass.id} item={p} compact />)}</div>
+          </section>
+        )}
         {soon.length > 0 && (
           <section>
             <header className="section-head"><h2>Opening soon, already browsable</h2><Link to={to({ status: 'soon' })}>Preview all</Link></header>

@@ -50,7 +50,7 @@ describe('what counts as a shop item on 260', () => {
       raw('Women | Broome Dress | Mist'),
     ], STORE_260);
     expect(items.map((i) => i.name)).toEqual(['Broome Dress']);
-    expect(passes.map((p) => p.title)).toEqual(['[IC] MCM Line Pass, Broadway']);
+    expect(passes.map((p) => p.name)).toEqual(['MCM']);
   });
   it('keeps everything on other stores, even without photos', () => {
     expect(normalizeProducts([raw('Plain Mug', { images: [] })], 'mugs.myshopify.com').items).toHaveLength(1);

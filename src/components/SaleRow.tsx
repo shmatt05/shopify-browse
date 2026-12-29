@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { day, sized } from '../app/format';
+import { day, plural, sized } from '../app/format';
 import { MARKETS, daysLeft, saleStatus, saleToIcs, todayHours, type Sale } from '../lib/events';
 import { filtersToParams } from '../lib/filters';
+import type { OpenPass } from '../lib/passes';
 import { Icon } from './Icon';
 
 function downloadIcs(sale: Sale) {
@@ -24,7 +25,7 @@ export function whenText(sale: Sale, now: Date): string {
 }
 
 /** One sale with what you need to actually go. */
-export function SaleRow({ sale, shopBrand, compact = false }: { sale: Sale; shopBrand?: string | null; compact?: boolean }) {
+export function SaleRow({ sale, shopBrand, pass, compact = false }: { sale: Sale; shopBrand?: string | null; pass?: OpenPass | null; compact?: boolean }) {
   const now = new Date();
   const live = saleStatus(sale, now) === 'live';
   const hours = live ? todayHours(sale, now) : null;
@@ -39,6 +40,7 @@ export function SaleRow({ sale, shopBrand, compact = false }: { sale: Sale; shop
         {!compact && <>
           {sale.address && <p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sale.address)}`} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={15} /> {sale.address}</a></p>}
           {sale.hours.length > 0 && <details><summary>All hours</summary><ul>{sale.hours.map((h) => <li key={h}>{h.replace(/\s+:\s+/, ': ')}</li>)}</ul></details>}
+          {pass && <p><Link className="chip" to={`/passes#pass-${pass.pass.id}`}>{pass.windows.some((w) => w.kind === 'VIP' && w.open) ? 'VIP and line passes' : 'Passes'}, {plural(pass.open, 'time slot')} open</Link></p>}
           <p className="links">
             {shopBrand && <Link to={`/browse?${filtersToParams({ brands: [shopBrand] })}`}>{live || sale.kind === 'in-person' ? 'Shop' : 'Preview'} {shopBrand} online</Link>}
             {sale.start && <button type="button" className="link" onClick={() => downloadIcs(sale)}>Add to calendar</button>}
