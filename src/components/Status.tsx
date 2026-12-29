@@ -53,5 +53,5 @@ export function Waiting({ state, domain }: { state: CatalogState; domain: string
   if (message && !state.loading) {
     return <div className="empty" role="alert"><h2>{message.title}</h2><p>{message.body}</p><button type="button" className="button" onClick={() => void refreshCatalog(domain)}>Try again</button></div>;
   }
-  return <div className="results grid" aria-label={`Loading ${storeLabel(domain)}`}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="card ghost"><div className="photo" /><i /><i /></div>)}</div>;
+  return <div className="results grid" role="status" aria-label={`Loading ${storeLabel(domain)}`}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="card ghost"><div className="photo" /><i /><i /></div>)}</div>;
 }

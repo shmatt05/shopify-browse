@@ -105,6 +105,12 @@ export function Browse({ domain = STORE_260 }: { domain?: string }) {
               </label>
               <div className="views" role="group" aria-label="View">{VIEWS.map(([v, label]) => <button key={v} type="button" className="icon-button" aria-label={label} title={label} aria-pressed={prefs.view === v} onClick={() => setPrefs({ view: v })}><Icon name={v} /></button>)}</div>
             </div>
+            {facets.brands.length > 1 && (
+              <div className="brand-strip" role="group" aria-label="Brands">{facets.brands.slice(0, 24).map((b) => (
+                <button key={b.value} type="button" className="chip" aria-pressed={filters.brands.includes(b.value)}
+                  onClick={() => change({ brands: filters.brands.includes(b.value) ? filters.brands.filter((x) => x !== b.value) : [...filters.brands, b.value] })}>{b.value} <small>{b.count}</small></button>
+              ))}</div>
+            )}
             <div className="chips">
               <p role="status">{plural(styles.length, 'style')}</p>
               {chips.map((c) => <button key={c.label} type="button" className="chip on" onClick={() => change(c.off)} aria-label={`Remove ${c.label}`}>{c.label} <Icon name="close" size={14} /></button>)}

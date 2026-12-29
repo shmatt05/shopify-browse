@@ -67,6 +67,7 @@ export function FilterPanel({ filters, facets, hasUpcoming, onChange, onEditSize
         </label>
         <button type="button" className="link" onClick={onEditSizes}>{mine ? `Edit my sizes: ${prefs.mySizes.map((k) => sizeKeyInfo(k).label).join(', ')}` : 'Choose my sizes'}</button>
       </div>
+      {facets.brands.length > 1 && <fieldset><legend>Brand</legend><CheckList options={facets.brands} picked={filters.brands} onToggle={flip('brands')} limit={12} /></fieldset>}
       {hasUpcoming && (
         <fieldset>
           <legend>Sale</legend>
@@ -79,7 +80,6 @@ export function FilterPanel({ filters, facets, hasUpcoming, onChange, onEditSize
       )}
       {facets.departments.length > 1 && <fieldset><legend>Department</legend><CheckList options={facets.departments} picked={filters.departments} onToggle={flip('departments')} /></fieldset>}
       {facets.categories.length > 1 && <fieldset><legend>Category</legend><CheckList options={facets.categories} picked={filters.categories} onToggle={flip('categories')} limit={14} /></fieldset>}
-      {facets.brands.length > 1 && <fieldset><legend>Brand</legend><CheckList options={facets.brands} picked={filters.brands} onToggle={flip('brands')} /></fieldset>}
       {facets.sizes.length > 0 && <fieldset><legend>Size</legend><SizeGrid options={facets.sizes} picked={filters.sizes} onToggle={flip('sizes')} /></fieldset>}
       {facets.colors.length > 1 && (
         <fieldset>
