@@ -1,0 +1,20 @@
+name: Probe events pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe.yml']
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read each listing once
+        run: |
+          for page in physical-events online-events; do
+            code=$(curl -s --compressed -A "sale-schedule-reader/1.0" -o page.html -w '%{http_code}' "https://260samplesale.com/pages/$page")
+            cards=$(grep -o 'data-url="/pages/events/' page.html | wc -l)
+            title=$(grep -o '<title>[^<]*' page.html | head -1 | cut -c8-80)
+            echo "::notice title=$page::status=$code cards=$cards bytes=$(wc -c < page.html) title=$title"
+            sleep 5
+          done
