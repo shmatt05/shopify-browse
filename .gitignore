@@ -43,3 +43,10 @@ firebase-export-*
 
 # Visual brainstorm companion (local, ephemeral)
 .superpowers/
+
+# Local scraping data (contains third-party keys, never publish)
+analysis/
+
+# Local agent worktrees and settings
+.claude/worktrees/
+.claude/settings.local.json
