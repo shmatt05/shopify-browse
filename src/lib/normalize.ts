@@ -100,8 +100,10 @@ export function normalizeProducts(raws: RawProduct[], domain: string): { items: 
         passes.push(readPass(raw));
         continue;
       }
-      // Price tags for in-store stock have no photo; shipping insurance isn't a product.
-      if (!raw.images?.length || /package protection/i.test(type)) continue;
+      // 260's own photoless listings are price tags for in-store stock. A brand's photoless
+      // items stay: early uploads can come before their pictures.
+      const priceTag = !raw.images?.length && /^260 sample sale$/i.test((raw.vendor ?? '').trim());
+      if (priceTag || /package protection/i.test(type)) continue;
     }
     items.push(...toColorways(raw));
   }

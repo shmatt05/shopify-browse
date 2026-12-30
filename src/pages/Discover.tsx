@@ -22,7 +22,7 @@ import type { Department } from '../lib/types';
 const to = (f: Partial<Filters>) => `/browse?${filtersToParams(f)}`;
 
 function SaleTile({ brand, lead }: { brand: BrandSummary; lead: boolean }) {
-  const { saleFor, isUpcoming } = useOnlineSales();
+  const { saleFor, isUpcoming, isUnannounced } = useOnlineSales();
   const sale = saleFor(brand.brand);
   const soon = isUpcoming(brand.brand);
   return (
@@ -31,7 +31,7 @@ function SaleTile({ brand, lead }: { brand: BrandSummary; lead: boolean }) {
       <span className="tile-text">
         <strong>{brand.brand}</strong>
         <span>{plural(brand.styles, 'style')} from {money(brand.from)}{brand.typicalDiscount > 0 && `, mostly ${brand.typicalDiscount}% off`}</span>
-        <span className="when">{soon ? `Opens ${sale?.start ? day(sale.start) : 'soon'}${sale?.opensAt ? `, ${sale.opensAt} ET` : ''}` : sale?.end ? `Ends ${day(sale.end)}` : `Added ${day(brand.addedOn)}`}</span>
+        <span className="when">{isUnannounced(brand.brand) ? `Not on 260’s schedule yet, added ${day(brand.addedOn, 'short')}` : soon ? `Opens ${sale?.start ? day(sale.start) : 'soon'}${sale?.opensAt ? `, ${sale.opensAt} ET` : ''}` : sale?.end ? `Ends ${day(sale.end)}` : `Added ${day(brand.addedOn)}`}</span>
       </span>
     </Link>
   );
@@ -41,7 +41,7 @@ function SaleTile({ brand, lead }: { brand: BrandSummary; lead: boolean }) {
 export function Discover() {
   const state = useCatalog(STORE_260);
   const { schedule } = useSchedule();
-  const { isUpcoming } = useOnlineSales();
+  const { isUpcoming, isUnannounced } = useOnlineSales();
   const { prefs } = useApp();
   const navigate = useNavigate();
   const item = useItemParam();
@@ -53,7 +53,7 @@ export function Discover() {
   const items = state.catalog?.items ?? [];
   const brands = useMemo(() => summarizeBrands(items), [items]);
   const open = brands.filter((b) => !isUpcoming(b.brand));
-  const soon = brands.filter((b) => isUpcoming(b.brand));
+  const soon = brands.filter((b) => isUpcoming(b.brand)).sort((a, b) => Number(isUnannounced(b.brand)) - Number(isUnannounced(a.brand)));
   const categories = useMemo(() => summarizeCategories(items, department, isUpcoming), [items, department, isUpcoming]);
   const shelf = useMemo(() => {
     const pick = (f: Partial<Filters>) => browse(items, { ...EMPTY_FILTERS, status: 'open', ...f }, { mySizes: prefs.mySizes, isUpcoming }).slice(0, 14);

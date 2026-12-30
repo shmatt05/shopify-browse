@@ -87,6 +87,7 @@ export function Browse({ domain = STORE_260 }: { domain?: string }) {
     <main className="browse">
       <header className="page-head">
         <h1>{heading}</h1>
+        {brand && is260 && online.isUnannounced(brand) && <p className="sticker inline">Not on 260’s schedule yet</p>}
         {sale && <p className={saleStatus(sale, new Date()) === 'live' ? 'sticker inline' : 'sticker inline soon'}>
           {saleStatus(sale, new Date()) === 'live' ? (sale.end ? `Ends ${day(sale.end)}` : 'Open now') : `Opens ${sale.start ? day(sale.start) : 'soon'}${sale.opensAt ? `, ${sale.opensAt} ET` : ''}`}
         </p>}

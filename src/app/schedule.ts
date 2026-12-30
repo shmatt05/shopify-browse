@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { brandKey, saleStatus, type Sale, type Schedule } from '../lib/events';
+import { onlineSales, type Schedule } from '../lib/events';
 
 const SOURCE = 'https://raw.githubusercontent.com/shmatt05/shopify-browse/data/events.json';
 const RECHECK = 10 * 60 * 1000;
@@ -36,12 +36,5 @@ export const useSchedule = () => useSyncExternalStore(subscribe, () => state);
 /** Looks up a brand's online sale, and whether it has opened. */
 export function useOnlineSales() {
   const { schedule } = useSchedule();
-  return useMemo(() => {
-    const now = new Date();
-    const byBrand = new Map<string, Sale>();
-    for (const s of schedule?.sales ?? []) if (s.kind === 'online' && saleStatus(s, now) !== 'ended') byBrand.set(brandKey(s.brand), s);
-    const saleFor = (brand: string) => byBrand.get(brandKey(brand)) ?? null;
-    const isUpcoming = (brand: string) => { const s = saleFor(brand); return s !== null && saleStatus(s, now) === 'upcoming'; };
-    return { saleFor, isUpcoming };
-  }, [schedule]);
+  return useMemo(() => onlineSales(schedule?.sales ?? [], new Date()), [schedule]);
 }

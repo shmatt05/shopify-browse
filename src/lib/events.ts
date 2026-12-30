@@ -110,3 +110,27 @@ export function saleToIcs(sale: Sale): string | null {
     `DESCRIPTION:${text([...sale.hours, sale.url].join('\n'))}`, 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
 }
+
+export interface OnlineSales {
+  saleFor: (brand: string) => Sale | null;
+  /** In the catalog, but in no online sale 260 lists. Never true without a schedule. */
+  isUnannounced: (brand: string) => boolean;
+  /** Not open yet: announced for later, or not announced at all. */
+  isUpcoming: (brand: string) => boolean;
+}
+
+/** Looks up a brand's online sale, allowing for sales named after several brands. */
+export function onlineSales(sales: Sale[], now: Date): OnlineSales {
+  const online = sales.filter((s) => s.kind === 'online' && saleStatus(s, now) !== 'ended').map((sale) => ({ sale, key: brandKey(sale.brand) }));
+  const saleFor = (brand: string) => {
+    const key = brandKey(brand);
+    const near = (other: string) => Math.min(key.length, other.length) >= 4 && (other.includes(key) || key.includes(other));
+    return (online.find((s) => s.key === key) ?? online.find((s) => near(s.key)))?.sale ?? null;
+  };
+  const isUnannounced = (brand: string) => online.length > 0 && saleFor(brand) === null;
+  const isUpcoming = (brand: string) => {
+    const sale = saleFor(brand);
+    return sale ? saleStatus(sale, now) === 'upcoming' : isUnannounced(brand);
+  };
+  return { saleFor, isUnannounced, isUpcoming };
+}
